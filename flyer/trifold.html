@@ -92,6 +92,20 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 .info{margin-top:auto;font-size:3mm;line-height:1.7}
 .info b{color:#0159d7}
 .box{background:#eef6fd;border-radius:3.5mm;padding:3.5mm 4mm;margin-top:3mm}
+.mini{font-size:3.3mm;font-weight:900;color:#0f5c9c;margin-top:4mm}
+.loc{display:flex;flex-direction:column;gap:1.6mm;margin-top:2mm}
+.loc span{background:#fff;border:.3mm solid #cfe3f5;border-radius:2.5mm;padding:1.5mm 3mm;font-size:3mm;font-weight:700}
+.loc span b{color:#0159d7;margin-right:1.5mm}
+.fee{width:100%;border-collapse:collapse;font-size:2.9mm;margin-top:1.5mm}
+.fee td{padding:1mm 0;border-bottom:.2mm solid #dbe7f2}
+.fee td+td{text-align:right;font-weight:700;width:15mm}
+.fee tr.hd td{font-weight:900;color:#0159d7;border-bottom:0;padding-top:1.8mm}
+.fee tr.t td{border-bottom:0;font-weight:900;color:#ff6a00;font-size:3.3mm;padding-top:1.8mm}
+.sch{display:flex;gap:1.5mm;margin-top:3mm}
+.sch div{flex:1;background:rgba(255,255,255,.18);border-radius:2.5mm;padding:2mm 1mm;text-align:center;font-size:2.7mm;font-weight:700;line-height:1.4}
+.sch b{display:block;font-size:3.8mm;font-family:"M PLUS Rounded 1c"}
+.s3 li{list-style:none;display:flex;gap:2mm;align-items:flex-start;font-size:2.9mm;line-height:1.5;margin-top:1.8mm}
+.s3 li b{flex:none;width:5mm;height:5mm;border-radius:50%;background:#06c755;color:#fff;text-align:center;line-height:5mm;font-size:3mm}
 </style></head><body>
 
 <!-- 外面：［中に折り込む面｜裏表紙｜表紙］ -->
@@ -106,7 +120,13 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
       <p style="font-size:3.6mm;font-weight:900;color:#0f5c9c">一発試験とは？</p>
       <p class="note" style="font-size:2.9mm;color:#1a2b38;margin-top:1mm">教習所を卒業せず、運転免許試験場で直接試験を受けて免許を取る方法です。ドラスタは必要な練習に絞ってサポートするので、ムダなく免許取得をめざせます。</p>
     </div>
-    <div class="gl"><img src="../drastalp/assets/site/course-wide.jpg" alt=""><img src="../drastalp/assets/site/course-fumikiri.jpg" alt=""></div>
+    <p class="mini">試験を受けられる場所</p>
+    <div class="loc"><span><b>大阪</b>門真運転免許試験場</span><span><b>大阪</b>光明池運転免許試験場</span><span><b>奈良</b>奈良県運転免許センター</span></div>
+    <div class="box" style="margin-top:4mm">
+      <p style="font-size:3.3mm;font-weight:900;color:#0f5c9c">Q. 試験に落ちたら？</p>
+      <p class="note" style="font-size:2.85mm;color:#1a2b38;margin-top:.8mm">再受験できます。必要に応じて追加練習で苦手を補ってから再挑戦。追加の料金は必ず事前にご案内します。</p>
+    </div>
+    <div class="gl"><img src="../drastalp/assets/site/course-wide.jpg" alt="" style="height:24mm"><img src="../drastalp/assets/site/course-fumikiri.jpg" alt="" style="height:24mm"></div>
   </section>
 
   <section class="pn w100 w99">
@@ -123,7 +143,9 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
       <div class="qr" style="width:32mm;border:.4mm solid #e3e9ef"><img src="../drastalp/assets/line-qr.png" alt=""></div>
       <p style="margin-top:3mm"><span class="url" style="background:#eef6fd">dorasuta-ds.com</span></p>
     </div>
-    <div class="sp"><p>ご紹介・スポンサー</p><div></div></div>
+    <ul class="s3" style="margin-top:3mm"><li><b>1</b><span>QRコードを読み取って友だち追加（登録は無料）</span></li><li><b>2</b><span>「免許を取りたいです」の一言でOK</span></li><li><b>3</b><span>内容にご納得いただけたら日程をご相談</span></li></ul>
+    <div class="gl" style="margin-top:auto"><img src="../drastalp/assets/site/course-cross.jpg" alt="" style="height:22mm"><img src="../drastalp/assets/photo-shuttle.jpg" alt="" style="height:22mm"></div>
+    <div class="sp" style="margin-top:3mm"><p>ご紹介・スポンサー</p><div style="height:20mm"></div></div>
     <p class="note" style="margin-top:2.5mm">※料金・内容はチラシ作成時点のものです。最新情報はWebサイトまたはLINEでご確認ください。</p>
   </section>
 
@@ -157,8 +179,12 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
     <div class="pc"><h3>普通コース</h3><small>運転がはじめての方｜仮免15時間＋本免10時間</small><div class="n">231,000<i>円</i><s>（税込）</s></div></div>
     <div class="pc o"><h3>経験者コース</h3><small>運転経験のある方｜仮免5時間＋本免10時間</small><div class="n">165,000<i>円</i><s>（税込）</s></div></div>
     <p class="note">※試験手数料・取得時講習などは別途かかります。<br>※追加の練習が必要な場合は、事前に料金と時間数をご案内します。</p>
-    <ul class="ck"><li>分割払いOK</li><li>見積もり無料</li><li>相談だけでもOK・勧誘なし</li></ul>
-    <div class="gl"><img src="../drastalp/assets/site/course-s.jpg" alt="" style="grid-column:span 2;height:40mm"></div>
+    <ul class="ck" style="display:flex;flex-wrap:wrap;gap:0 4mm;margin-top:2.5mm"><li>分割払いOK</li><li>見積もり無料</li><li>相談だけでもOK・勧誘なし</li></ul>
+    <div class="box" style="margin-top:auto;padding:2.5mm 4mm 2mm">
+      <p style="font-size:3.3mm;font-weight:900;color:#0f5c9c">試験場でかかる費用</p>
+      <table class="fee"><tr class="hd"><td></td><td>仮免許</td><td>本免許</td></tr><tr><td>試験手数料（学科・技能）</td><td>2,950円</td><td>2,500円</td></tr><tr><td>車両使用料（技能）</td><td>1,750円</td><td>800円</td></tr><tr><td>交付</td><td>1,100円</td><td>2,350円</td></tr><tr class="t"><td>合計</td><td></td><td>11,450円</td></tr></table>
+      <p class="note" style="font-size:2.5mm">※受験ごとに必要。別途、取得時講習17,750円</p>
+    </div>
   </section>
 
   <section class="pn w97 blue">
@@ -171,9 +197,11 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
       <div class="st"><b>5</b><div><h4>本免実技練習・試験</h4><p>路上練習で自信をつけて挑戦</p></div></div>
       <div class="st"><b>6</b><div><h4>免許取得！</h4><p>取得時講習を受けて免許証を受け取り</p></div></div>
     </div>
+    <div class="sch"><div><b>平日・土日</b>教習OK</div><div><b>9〜17時</b>から選べる</div><div><b>1日5コマ</b>まで予約可</div></div>
     <div class="ctr" style="margin-top:auto">
       <p style="font-family:'M PLUS Rounded 1c';font-weight:900;font-size:5.4mm">まずはLINEで無料相談</p>
       <div class="qr" style="width:30mm"><img src="../drastalp/assets/line-qr.png" alt=""></div>
+      <p style="font-size:2.9mm;font-weight:700;margin-top:2.5mm;line-height:1.6">相談だけでもOK・無理な勧誘はしません<br>メッセージは24時間いつでもOK</p>
     </div>
   </section>
 </div>
