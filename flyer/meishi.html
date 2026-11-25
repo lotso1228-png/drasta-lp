@@ -29,6 +29,8 @@ body{background:#bbb;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 .f .ct div{display:flex;align-items:center;gap:1.5mm;font-size:2.2mm;font-weight:600;line-height:1;letter-spacing:.1mm}
 .f .ct i{width:3.2mm;height:3.2mm;border-radius:50%;background:#eef6fd;display:flex;align-items:center;justify-content:center}
 .f .ct svg{width:1.9mm;height:1.9mm}
+.f .deco{position:absolute;inset:0;width:100%;height:100%}
+.f .qr div{background:#fff;padding:.8mm;border-radius:1mm}
 /* 裏 */
 .b{background:linear-gradient(130deg,#0159d7 0%,#1f9fe0 60%,#5cc3f0 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .b .lg{background:#fff;border-radius:3mm;padding:2.6mm 4mm}
@@ -39,6 +41,16 @@ body{background:#bbb;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 </style></head><body>
 
 <section class="c f">
+  <svg class="deco" viewBox="0 0 97 61" preserveAspectRatio="none">
+    <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcecfb"/><stop offset="1" stop-color="#f3f9ff"/></linearGradient>
+    <pattern id="dt" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx="1.1" cy="1.1" r=".28" fill="#1f9fe0" opacity=".35"/></pattern></defs>
+    <path d="M63.5 0H97V52H69C67 40 65.5 22 63.5 0z" fill="url(#dg)"/>
+    <path d="M63.5 0C65.5 22 67 40 69 52" fill="none" stroke="#1f9fe0" stroke-width=".35" stroke-dasharray="1.8 1.4" opacity=".8"/>
+    <path d="M60.5 0C62 22 63.5 40 65.5 52" fill="none" stroke="url(#og)" stroke-width=".8"/>
+    <linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa31a"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <rect x="3" y="3" width="13" height="2.6" fill="url(#dt)"/>
+    <rect x="79" y="44.5" width="14" height="5" fill="url(#dt)" opacity=".7"/>
+  </svg>
   <div class="lg"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div>
   <p class="co"><b>株式会社KSS</b>ライセンス事業部</p>
   <p class="nm">山本 聖吾</p>
