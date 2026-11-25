@@ -2,15 +2,19 @@
 <html lang="ja"><head><meta charset="utf-8"><title>ドラスタ 三つ折り</title>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-@page{size:297mm 210mm;margin:0}
+/* ラクスル A4巻き三つ折り(左開き)：仕上がり297×210mm＋塗り足し各3mm＝303×216mm。面幅 外面97/100/100・中面100/100/97 */
+@page{size:303mm 216mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 @media print{body{background:#fff}}
 /* 巻三つ折り：内側に折り込む面(左端/外面・右端/中面)を2mm狭く */
-.sh{width:297mm;height:210mm;margin:0 auto 6mm;background:#fff;display:flex;page-break-after:always;overflow:hidden}
-.pn{position:relative;height:100%;display:flex;flex-direction:column;padding:8mm 7mm;overflow:hidden}
+.sh{width:303mm;height:216mm;margin:0 auto 6mm;background:#fff;display:flex;page-break-after:always;overflow:hidden}
+.pn{flex:none;position:relative;height:100%;display:flex;flex-direction:column;padding:11mm 7mm;overflow:hidden}
+.pn:first-child{padding-left:10mm}.pn:last-child{padding-right:10mm}
+.pn.w97:first-child,.pn.w99:first-child{flex:none}
 .w99{width:100mm}.w97{width:97mm}
-.pn+.pn{border-left:.2mm dashed #e3e9ef}
+.pn:first-child.w97{width:100mm}.pn:first-child.w99{width:103mm}.pn:last-child.w97{width:100mm}.pn:last-child.w99{width:103mm}
+.pn+.pn{border-left:0}
 @media print{.pn+.pn{border-left:0}}
 .tg{display:inline-block;align-self:flex-start;background:linear-gradient(90deg,#ffa31a,#ff6a00);color:#fff;font-weight:900;font-size:3.3mm;padding:1.1mm 4mm;border-radius:9mm}
 .h{font-family:'M PLUS Rounded 1c';font-weight:900;color:#0f5c9c;font-size:6.2mm;line-height:1.3;margin:3mm 0 4mm}
@@ -21,16 +25,16 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 .logo img{height:9mm}
 .logo b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:4.6mm;color:#0159d7}
 /* 表紙 */
-.cover{padding:0}
-.cover .lg{padding:7mm 7mm 0}
+.pn.cover{padding:0}
+.cover .lg{padding:10mm 10mm 0 7mm}
 .cover .ph{position:relative;margin:5mm 0 0;flex:1}
 .cover .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:66% 30%}
 .cover .ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#fff 0,rgba(255,255,255,.8) 24%,rgba(255,255,255,.25) 40%,rgba(255,255,255,0) 50%)}
-.cover .ct{position:absolute;z-index:2;top:2mm;left:7mm;right:7mm}
+.cover .ct{position:absolute;z-index:2;top:2mm;left:7mm;right:10mm}
 .cover h1{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:11mm;line-height:1.22;color:#0f5c9c;margin-top:3.5mm;text-shadow:0 0 2.5mm #fff,0 0 1mm #fff}
 .cover h1 em{font-style:normal;color:#ff6a00}
 .cover .ld{font-size:3.4mm;font-weight:700;line-height:1.6;margin-top:3mm;text-shadow:0 0 2mm #fff,0 0 1mm #fff,0 0 .5mm #fff}
-.cover .bar{background:linear-gradient(120deg,#0159d7,#1f9fe0 60%,#5cc3f0);color:#fff;font-weight:900;font-size:3.6mm;text-align:center;padding:4mm 0;letter-spacing:.3mm}
+.cover .bar{background:linear-gradient(120deg,#0159d7,#1f9fe0 60%,#5cc3f0);color:#fff;font-weight:900;font-size:3.6mm;text-align:center;padding:4mm 3mm 7mm 0;letter-spacing:.3mm}
 .cover .cp{position:absolute;z-index:2;left:5mm;right:5mm;bottom:5mm;background:rgba(255,255,255,.95);border-radius:3.5mm;padding:2.5mm 3mm 2mm;display:flex;flex-wrap:wrap;box-shadow:0 1mm 3mm rgba(1,89,215,.18)}
 .cover .cp>div{flex:1;text-align:center}
 .cover .cp>div+div{border-left:.3mm solid #d6e4f2}
@@ -39,7 +43,7 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 .cover .cp b{font-family:"M PLUS Rounded 1c";font-weight:900;font-size:6.6mm;line-height:1.15;color:#1a2b38}
 .cover .cp b i{font-style:normal;font-size:3mm}
 .cover .cp p{flex:0 0 100%;text-align:center;font-size:2.5mm;color:#557;margin-top:1mm}
-.cover .bp{position:absolute;z-index:2;left:4mm;right:4mm;bottom:4mm;background:rgba(255,255,255,.96);border-radius:4mm;padding:3mm 3mm 2.5mm;text-align:center;box-shadow:0 1mm 4mm rgba(1,89,215,.22);border:.6mm solid #ff6a00}
+.cover .bp{position:absolute;z-index:2;left:5mm;right:8mm;bottom:4mm;background:rgba(255,255,255,.96);border-radius:4mm;padding:3mm 3mm 2.5mm;text-align:center;box-shadow:0 1mm 4mm rgba(1,89,215,.22);border:.6mm solid #ff6a00}
 .cover .bp .k{font-weight:900;font-size:4.2mm;color:#0f5c9c}
 .cover .bp .v{font-family:"M PLUS Rounded 1c";font-weight:900;font-size:15mm;line-height:1.05;color:#ff6a00;letter-spacing:-.3mm}
 .cover .bp .v i{font-style:normal;font-size:6mm}
