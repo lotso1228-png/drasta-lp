@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>ドラスタ 名刺 表パターン（さりげない道路モチーフ）</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@500;700;900&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* 仕上がり91×55mm＋塗り足し各3mm＝97×61mm（1ページ目：表／2ページ目：裏） */
+@page{size:97mm 61mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#bbb;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
+@media print{body{background:#fff}}
+.c{width:97mm;height:61mm;margin:0 auto 4mm;background:#fff;position:relative;overflow:hidden;page-break-after:always}
+/* 表 */
+.f .band{position:absolute;left:0;right:0;bottom:0;height:9mm;background:linear-gradient(120deg,#0159d7 0%,#1f9fe0 60%,#5cc3f0 100%)}
+.f .band span{position:absolute;left:7mm;bottom:3.2mm;color:#fff;font-size:2.4mm;font-weight:700;letter-spacing:.2mm}
+.f .lg{position:absolute;left:7mm;top:7mm;display:flex;align-items:center;gap:1.8mm}
+.f .lg img{height:6.2mm}
+.f .lg b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:3.4mm;color:#0159d7}
+.f .co{position:absolute;left:7mm;top:14.8mm;font-size:2.5mm;font-weight:700;line-height:1.6;color:#3a4a55}
+.f .co b{display:block;font-size:2.9mm;color:#1a2b38;font-weight:900}
+.f .nm{position:absolute;left:7mm;top:25mm;font-size:6mm;line-height:1;font-weight:900;letter-spacing:1.2mm;color:#1a2b38}
+.f .ac{position:absolute;left:7mm;top:36mm;width:9mm;height:.7mm;border-radius:1mm;background:linear-gradient(90deg,#ffa31a,#ff6a00)}
+.f .qr{position:absolute;right:7mm;top:16mm;width:20mm;text-align:center}
+.f .qr div{width:20mm;height:20mm}
+.f .qr svg{width:100%;height:100%;display:block}
+.f .qr p{font-size:1.9mm;font-weight:700;color:#0159d7;margin-top:.8mm}
+.en{font-family:"Montserrat",sans-serif}
+.f .ro{position:absolute;left:7.2mm;top:32.1mm;font-size:2.15mm;font-weight:600;letter-spacing:.5mm;color:#0159d7}
+.f .ct{position:absolute;left:7mm;top:38.6mm;display:flex;flex-direction:column;gap:1.3mm}
+.f .ct div{display:flex;align-items:center;gap:1.5mm;font-size:2.2mm;font-weight:600;line-height:1;letter-spacing:.1mm}
+.f .ct i{width:3.2mm;height:3.2mm;border-radius:50%;background:#eef6fd;display:flex;align-items:center;justify-content:center}
+.f .ct svg{width:1.9mm;height:1.9mm}
+.f .deco{position:absolute;inset:0;width:100%;height:100%}
+.f .qr div{background:#fff;padding:.8mm;border-radius:1mm}
+/* 裏 */
+.b{background:linear-gradient(130deg,#0159d7 0%,#1f9fe0 60%,#5cc3f0 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.b .lg{background:#fff;border-radius:3mm;padding:2.6mm 4mm}
+.b .lg img{height:11mm;display:block}
+.b h1{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:4.6mm;margin-top:3.2mm;letter-spacing:.3mm}
+.b p{font-size:2.5mm;font-weight:700;margin-top:1.4mm;opacity:.95}
+.b .u{margin-top:2.4mm;font-size:2.4mm;font-weight:900;background:rgba(255,255,255,.2);border-radius:9mm;padding:.6mm 3mm}
+
+@media print{.lab{display:none}}
+.lab{width:97mm;margin:0 auto 1mm;font:700 3mm sans-serif;color:#333}
+.vct{display:flex;flex-direction:column;gap:1.3mm}
+.vct div{display:flex;align-items:center;gap:1.5mm;font-size:2.2mm;font-weight:600;line-height:1;letter-spacing:.1mm}
+.vct i{width:3.2mm;height:3.2mm;border-radius:50%;background:#eef6fd;color:#0159d7;display:flex;align-items:center;justify-content:center}
+.vct svg{width:1.9mm;height:1.9mm}
+.vqr{width:17mm;text-align:center}.vqr .qrx{width:17mm;height:17mm;background:#fff;padding:.8mm;border-radius:1mm}.vqr svg{width:100%;height:100%;display:block}
+.vqr p{font-size:1.75mm;font-weight:700;color:#0159d7;margin-top:.7mm}
+/* B 左ブルー帯 */
+.B .side{position:absolute;left:0;top:0;bottom:0;width:30mm;background:linear-gradient(160deg,#0159d7,#1f9fe0 60%,#5cc3f0)}
+.B .side::after{content:"";position:absolute;right:-.1mm;top:0;bottom:0;width:1.2mm;background:linear-gradient(#ffa31a,#ff6a00)}
+.B .lgw{position:absolute;left:7mm;top:9mm;width:19mm;background:#fff;border-radius:2mm;padding:1.6mm}
+.B .lgw img{width:100%;display:block}
+.B .sn{position:absolute;left:7mm;top:21mm;width:20mm;color:#fff;font-family:'M PLUS Rounded 1c';font-weight:900;font-size:2.6mm;line-height:1.4}
+.B .vqr{position:absolute;left:8mm;bottom:7mm}.B .vqr p{color:#fff}
+.B .in{position:absolute;left:36mm;top:10mm;right:7mm}
+.B .co{font-size:2.3mm;font-weight:700;color:#557;line-height:1.6}.B .co b{display:block;font-size:2.7mm;color:#1a2b38}
+.B .nm{font-size:6.2mm;font-weight:900;letter-spacing:1.2mm;margin-top:4mm;line-height:1}
+.B .ro{font-size:2.1mm;font-weight:600;letter-spacing:.5mm;color:#0159d7;margin-top:1.8mm}
+.B .vct{margin-top:6mm}
+/* C 上ヘッダー */
+.C .top{position:absolute;left:0;right:0;top:0;height:17mm;background:linear-gradient(120deg,#0159d7,#1f9fe0 60%,#5cc3f0)}
+.C .top::after{content:"";position:absolute;left:0;right:0;bottom:-1mm;height:1mm;background:linear-gradient(90deg,#ffa31a,#ff6a00)}
+.C .lg{position:absolute;left:7mm;top:6.5mm;display:flex;align-items:center;gap:2mm}
+.C .lg span{background:#fff;border-radius:1.5mm;padding:.8mm 1.4mm;display:block}.C .lg img{height:5mm;display:block}
+.C .lg b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:3.4mm;color:#fff}
+.C .co{position:absolute;left:7mm;top:21.5mm;font-size:2.3mm;font-weight:700;color:#557}.C .co b{color:#1a2b38;margin-right:2mm}
+.C .nm{position:absolute;left:7mm;top:27.5mm;font-size:6.2mm;font-weight:900;letter-spacing:1.2mm;line-height:1}
+.C .ro{position:absolute;left:7.2mm;top:35mm;font-size:2.1mm;font-weight:600;letter-spacing:.5mm;color:#0159d7}
+.C .vct{position:absolute;left:7mm;top:42mm}
+.C .vqr{position:absolute;right:7mm;top:23mm}
+.C .road{position:absolute;left:0;right:0;bottom:3mm;border-top:.35mm dashed #bcd6ee}
+/* D ミニマル＋大きいロゴ透かし */
+.D .wm{position:absolute;right:-8mm;top:4mm;width:62mm;opacity:.07}
+.D .lg{position:absolute;left:7mm;top:7mm;display:flex;align-items:center;gap:1.8mm}.D .lg img{height:6mm}
+.D .lg b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:3.2mm;color:#0159d7}
+.D .nm{position:absolute;left:7mm;top:20.5mm;font-size:7mm;font-weight:900;letter-spacing:1.6mm;line-height:1}
+.D .ro{position:absolute;left:7.2mm;top:29.3mm;font-size:2.2mm;font-weight:600;letter-spacing:.6mm;color:#0159d7}
+.D .co{position:absolute;left:7mm;top:34mm;font-size:2.2mm;font-weight:700;color:#557}.D .co b{color:#1a2b38;margin-right:2mm}
+.D .vct{position:absolute;left:7mm;top:41mm}
+.D .vqr{position:absolute;right:7mm;bottom:10mm}
+.D .ln{position:absolute;left:0;right:0;bottom:0;height:5mm;background:linear-gradient(90deg,#0159d7,#1f9fe0 60%,#5cc3f0)}
+.D .ln::before{content:"";position:absolute;left:0;width:34mm;top:-1.2mm;height:1.2mm;background:linear-gradient(90deg,#ffa31a,#ff6a00)}
+
+.inf .co{font-size:2.2mm;font-weight:700;color:#557}.inf .co b{color:#1a2b38;margin-right:2mm}
+.inf .nm{font-size:6mm;font-weight:900;letter-spacing:1.2mm;line-height:1;margin-top:2.2mm}
+.inf .ro{font-size:2.1mm;font-weight:600;letter-spacing:.5mm;color:#0159d7;margin-top:1.6mm}
+.inf .vct{margin-top:3.2mm}
+.hl{display:flex;align-items:center;gap:1.6mm}.hl img{height:5.6mm}.hl b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:3.1mm;color:#0159d7}
+.asph{background:#3b4652}
+.hl{position:absolute;left:7mm;top:7mm}.inf{position:absolute;left:7mm;top:15mm}.vqr{position:absolute;right:7mm;top:16mm}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+
+/* I 名前の下にレーン線 */
+.I .lane{position:absolute;left:7mm;right:30mm;top:33.2mm;height:0;border-top:.3mm dashed #b9cde2}
+.I .lane::before{content:"";position:absolute;left:0;top:-.45mm;width:6mm;height:.6mm;background:#ff7a10;border-radius:1mm}
+.I .inf .vct{margin-top:5.2mm}
+/* J 下端に細い道路 */
+.J .rd{position:absolute;left:0;right:0;bottom:3mm;height:4.4mm;border-top:.35mm solid #c9d8e6;border-bottom:.35mm solid #c9d8e6}
+.J .rd::after{content:"";position:absolute;left:0;right:0;top:1.95mm;border-top:.35mm dashed #c9d8e6}
+.J .rd i{z-index:1;position:absolute;left:7mm;top:1.1mm;width:5mm;height:2.2mm;border-radius:.8mm;background:linear-gradient(90deg,#ffa31a,#ff6a00)}
+/* K 地図のルート線 */
+.K .vqr{top:auto;bottom:8mm}
+/* L 右下に矢印の路面標示 */
+.L .edge{position:absolute;right:0;top:0;bottom:0;width:4.8mm;background:linear-gradient(#0159d7,#5cc3f0)}
+.L .vqr{right:10mm}
+</style></head><body>
+<p class="lab">I：名前の下に車線（破線）</p><section class="c I"><div class="hl"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div><div class="inf"><p class="co"><b>株式会社KSS</b>ライセンス事業部</p><p class="nm">山本 聖吾</p><p class="ro en">SHOGO YAMAMOTO</p><div class="vct"><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><span class="en">090-5129-3557</span></div><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4.4 7h15.2zM4 8.6V17h16V8.6l-8 5.3z"/></svg></i><span class="en">drastads@gmail.com</span></div></div></div></div><div class="lane"></div><div class="vqr"><div class="qrx"></div><p class="en">dorasuta-ds.com</p></div></section>
+<p class="lab">J：下端に細い道路</p><section class="c J"><div class="hl"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div><div class="inf"><p class="co"><b>株式会社KSS</b>ライセンス事業部</p><p class="nm">山本 聖吾</p><p class="ro en">SHOGO YAMAMOTO</p><div class="vct"><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><span class="en">090-5129-3557</span></div><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4.4 7h15.2zM4 8.6V17h16V8.6l-8 5.3z"/></svg></i><span class="en">drastads@gmail.com</span></div></div></div></div><div class="vqr"><div class="qrx"></div><p class="en">dorasuta-ds.com</p></div><div class="rd"><i></i></div></section>
+<p class="lab">K：右上に地図のルート線</p><section class="c K"><svg class="bg" viewBox="0 0 97 61" preserveAspectRatio="none">
+<path d="M60 -2C66 8 74 6 80 12S86 24 99 26" fill="none" stroke="#cfe0f2" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M60 -2C66 8 74 6 80 12S86 24 99 26" fill="none" stroke="#fff" stroke-width=".35" stroke-dasharray="1.2 1"/>
+<path d="M70 -2C72 6 78 4 82 9" fill="none" stroke="#e2ecf7" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="80" cy="12" r="1.3" fill="#ff7a10"/><circle cx="80" cy="12" r="2.4" fill="none" stroke="#ff7a10" stroke-width=".3" opacity=".6"/></svg>
+<div class="hl"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div><div class="inf"><p class="co"><b>株式会社KSS</b>ライセンス事業部</p><p class="nm">山本 聖吾</p><p class="ro en">SHOGO YAMAMOTO</p><div class="vct"><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><span class="en">090-5129-3557</span></div><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4.4 7h15.2zM4 8.6V17h16V8.6l-8 5.3z"/></svg></i><span class="en">drastads@gmail.com</span></div></div></div></div><div class="vqr"><div class="qrx"></div><p class="en">dorasuta-ds.com</p></div></section>
+<p class="lab">L：薄い車線と矢印の路面標示</p><section class="c L"><svg class="bg" viewBox="0 0 97 61" preserveAspectRatio="none">
+<g fill="#e6eef7" transform="translate(58 37) rotate(-90 9 6)"><path d="M0 4h11V0l7 6-7 6V8H0z"/></g>
+<line x1="52" y1="0" x2="52" y2="61" stroke="#e1eaf4" stroke-width=".35" stroke-dasharray="3 2.2"/></svg>
+<div class="edge"></div><div class="hl"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div><div class="inf"><p class="co"><b>株式会社KSS</b>ライセンス事業部</p><p class="nm">山本 聖吾</p><p class="ro en">SHOGO YAMAMOTO</p><div class="vct"><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><span class="en">090-5129-3557</span></div><div><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4.4 7h15.2zM4 8.6V17h16V8.6l-8 5.3z"/></svg></i><span class="en">drastads@gmail.com</span></div></div></div></div><div class="vqr"><div class="qrx"></div><p class="en">dorasuta-ds.com</p></div></section>
+<script>document.querySelectorAll('.qrx').forEach(function(el){var q=qrcode(0,'M');q.addData('https://dorasuta-ds.com/');q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});});</script>
+</body></html>
