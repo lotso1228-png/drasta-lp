@@ -55,7 +55,8 @@ body{background:#ccc;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
 .sp{margin-top:auto;border:.5mm dashed #1f9fe0;border-radius:3.5mm;padding:2.5mm 3.5mm 3mm}
 .sp p{font-size:2.9mm;font-weight:900;color:#0159d7}
 .sp div{height:24mm}
-.cover .ph::after{content:"";position:absolute;z-index:1;top:0;bottom:0;left:-.5mm;width:4mm;background:linear-gradient(90deg,#fff 0,#fff 1mm,rgba(255,255,255,0) 100%)}
+.cover .ph img{left:1.5mm!important;width:calc(100% - 1.5mm)!important}
+.cover .ph::after{content:"";position:absolute;z-index:1;top:0;bottom:0;left:1.5mm;width:3mm;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
 /* 料金 */
 .pc{border:.6mm solid #0159d7;border-radius:4mm;padding:3.5mm 4mm;text-align:center;margin-bottom:4mm}
 .pc.o{border-color:#ff6a00}
