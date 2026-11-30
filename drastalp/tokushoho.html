@@ -8,6 +8,8 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  // 本番（dorasuta-ds.com）以外（ローカル・プレビュー）では計測しない
+  if (!/^(www\.)?dorasuta-ds\.com$/.test(location.hostname)) { window['ga-disable-G-PKW1427T3D'] = true; }
   gtag('config', 'G-PKW1427T3D');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
