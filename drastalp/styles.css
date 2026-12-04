@@ -705,7 +705,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .cp-bar a:hover{background:#fff}
 .cp-head{position:relative;max-width:680px;margin:-14px auto 28px;padding:22px 20px 18px;text-align:center;background:linear-gradient(135deg,#0b2444,#123a6b);border-radius:20px;color:#fff;box-shadow:0 12px 30px rgba(11,36,68,.18);overflow:hidden}
 .cp-head::before{content:"OPENING CAMPAIGN";display:block;font-family:Montserrat,'M PLUS Rounded 1c',sans-serif;font-size:11px;font-weight:700;letter-spacing:.32em;color:#f6c76b;margin-bottom:6px}
-.cp-head::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(246,199,107,.28),transparent 70%)}
+.cp-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#f6c76b,#ff8a3d)}
 .cp-head p{margin:0;color:rgba(255,255,255,.82);font-weight:500;font-size:14px}
 .cp-head .cp-head-t{font-family:'M PLUS Rounded 1c',sans-serif;font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.04em}
 .cp-label{display:inline-flex;width:fit-content;align-self:center;align-items:center;gap:6px;margin:10px 0 0;color:#c2561a;font-weight:800;font-size:12px;letter-spacing:.08em;padding:3px 12px 3px 10px;border:1px solid #f3c6a6;border-radius:99px;background:#fff8f2}
