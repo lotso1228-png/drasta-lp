@@ -693,21 +693,30 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .gd-card i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#1f9fe0;font-weight:900}
 
 /* ===== 新規開校キャンペーン（キャンペーン終了時はこのブロックごと削除） ===== */
-.cp-chip{display:inline-block;background:linear-gradient(90deg,#ffa31a,#ff4d00);color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px;margin-right:8px;font-style:normal;white-space:nowrap;vertical-align:middle}
-.cp-chip.sm{font-size:11px;padding:2px 8px;margin:0 0 0 4px}
-.cp-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:10px 16px;background:linear-gradient(90deg,#ff7a00,#ff3d00);color:#fff;font-size:14px;font-weight:700;text-align:center;box-shadow:0 2px 8px rgba(255,80,0,.25)}
-.cp-bar-h{background:#fff;color:#ff3d00;font-weight:900;padding:3px 12px;border-radius:99px;font-size:13px;white-space:nowrap}
-.cp-bar b{color:#fff200;font-size:17px;font-weight:900}
-.cp-bar a{color:#fff;font-weight:900;text-decoration:underline;white-space:nowrap}
-.cp-head{max-width:760px;margin:-18px auto 26px;padding:14px 18px;border:2px dashed #ff7a00;border-radius:16px;background:#fff6ec;text-align:center}
-.cp-head p{margin:0;color:#7a3a00;font-weight:700}
-.cp-head .cp-head-t{font-size:22px;font-weight:900;color:#ff3d00;margin-bottom:4px}
-.cp-label{display:inline-block;margin:8px 0 0;background:linear-gradient(90deg,#ff7a00,#ff3d00);color:#fff;font-weight:900;font-size:13px;padding:4px 12px;border-radius:8px}
-.cp-price .num,.cp-price .yen{color:#ff3d00!important}
+.cp-chip{display:inline-flex;align-items:center;gap:6px;background:#0f2a4a;color:#f6d58e;font-weight:800;font-size:12px;letter-spacing:.06em;padding:4px 12px;border-radius:99px;margin-right:8px;font-style:normal;white-space:nowrap;vertical-align:middle}
+.cp-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffb547;box-shadow:0 0 0 3px rgba(255,181,71,.25)}
+.cp-chip.sm{font-size:11px;padding:2px 9px;margin:0 0 0 4px}
+.cp-bar{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:10px 16px;background:linear-gradient(100deg,#0b2444 0%,#123a6b 55%,#0b2444 100%);color:#fff;font-size:14px;font-weight:600;text-align:center;letter-spacing:.02em;overflow:hidden}
+.cp-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#f6c76b 30%,#ff8a3d 70%,transparent)}
+.cp-bar-h{display:inline-flex;align-items:center;gap:8px;color:#f6d58e;font-weight:800;font-size:13px;letter-spacing:.12em;white-space:nowrap}
+.cp-bar-h::before,.cp-bar-h::after{content:"";width:14px;height:1px;background:#f6d58e}
+.cp-bar b{font-family:'M PLUS Rounded 1c',sans-serif;color:#fff;font-size:17px;font-weight:900;background:linear-gradient(transparent 62%,rgba(255,138,61,.55) 62%)}
+.cp-bar a{color:#0b2444;background:#f6d58e;font-weight:800;font-size:12px;padding:4px 12px;border-radius:99px;text-decoration:none;white-space:nowrap}
+.cp-bar a:hover{background:#fff}
+.cp-head{position:relative;max-width:680px;margin:-14px auto 28px;padding:22px 20px 18px;text-align:center;background:linear-gradient(135deg,#0b2444,#123a6b);border-radius:20px;color:#fff;box-shadow:0 12px 30px rgba(11,36,68,.18);overflow:hidden}
+.cp-head::before{content:"OPENING CAMPAIGN";display:block;font-family:Montserrat,'M PLUS Rounded 1c',sans-serif;font-size:11px;font-weight:700;letter-spacing:.32em;color:#f6c76b;margin-bottom:6px}
+.cp-head::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(246,199,107,.28),transparent 70%)}
+.cp-head p{margin:0;color:rgba(255,255,255,.82);font-weight:500;font-size:14px}
+.cp-head .cp-head-t{font-family:'M PLUS Rounded 1c',sans-serif;font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.04em}
+.cp-label{display:inline-flex;width:fit-content;align-self:center;align-items:center;gap:6px;margin:10px 0 0;color:#c2561a;font-weight:800;font-size:12px;letter-spacing:.08em;padding:3px 12px 3px 10px;border:1px solid #f3c6a6;border-radius:99px;background:#fff8f2}
+.cp-label::before{content:"★";font-size:10px;color:#ff8a3d}
+.cp-price .num{background:linear-gradient(90deg,#e8590c,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.cp-price .yen{color:#e8590c!important}
+@media(max-width:600px){.cp-bar{font-size:13px;padding:9px 12px}.cp-head .cp-head-t{font-size:20px}}
 .cp-was{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 -2px}
 .cp-was s{color:#8a98a6;font-weight:700;font-size:15px}
 .cp-off{background:#ff4d00;color:#fff;font-weight:900;font-size:14px;padding:3px 10px;border-radius:8px}
 .cp-off small{font-size:11px;font-weight:700;margin-left:2px}
 .cp-old{color:#8a98a6;font-size:.9em}
 .cp-n{color:#557}
-.hero-price .cp-chip{display:table;margin:0 0 6px;font-size:14px;padding:5px 14px;box-shadow:0 3px 10px rgba(255,80,0,.3)}
+.hero-price .cp-chip{display:table;margin:0 0 8px;font-size:13px;padding:5px 14px}
