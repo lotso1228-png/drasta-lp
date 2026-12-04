@@ -691,3 +691,18 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .gd-card b{display:block;font-size:15px;color:#0e5c9e;line-height:1.5}
 .gd-card span{display:block;font-size:12.5px;color:#557;margin-top:4px;line-height:1.5}
 .gd-card i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#1f9fe0;font-weight:900}
+
+/* ===== 新規開校キャンペーン（キャンペーン終了時はこのブロックごと削除） ===== */
+.cp-chip{display:inline-block;background:linear-gradient(90deg,#ffa31a,#ff4d00);color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px;margin-right:8px;font-style:normal;white-space:nowrap;vertical-align:middle}
+.cp-chip.sm{font-size:11px;padding:2px 8px;margin:0 0 0 4px}
+.cp-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:8px 16px;background:#fff4e6;border-bottom:1px solid #ffd9b0;font-size:13px;font-weight:700;color:#7a3a00;text-align:center}
+.cp-bar b{color:#e04a00;font-size:15px}
+.cp-bar a{color:#e04a00;text-decoration:underline;white-space:nowrap}
+.cp-head{text-align:center;font-weight:800;color:#7a3a00;margin:-20px 0 22px}
+.cp-was{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 -2px}
+.cp-was s{color:#8a98a6;font-weight:700;font-size:15px}
+.cp-off{background:#ff4d00;color:#fff;font-weight:900;font-size:14px;padding:3px 10px;border-radius:8px}
+.cp-off small{font-size:11px;font-weight:700;margin-left:2px}
+.cp-old{color:#8a98a6;font-size:.9em}
+.cp-n{color:#557}
+.hero-price .cp-chip{display:table;margin:0 0 6px}
