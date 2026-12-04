@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>ドラスタ 口コミ依頼カード</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@500;700;900&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* 仕上がり91×55mm＋塗り足し各3mm＝97×61mm（片面） */
+@page{size:97mm 61mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#bbb;font-family:'Noto Sans JP',sans-serif;color:#1a2b38}
+@media print{body{background:#fff}}
+.c{width:97mm;height:61mm;margin:0 auto;background:#fff;position:relative;overflow:hidden}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.lg{position:absolute;left:7mm;top:7mm;display:flex;align-items:center;gap:1.6mm}
+.lg img{height:5.4mm}
+.lg b{font-family:'M PLUS Rounded 1c';font-weight:900;font-size:2.9mm;color:#0159d7}
+.cg{position:absolute;left:7mm;top:15mm;font-family:'M PLUS Rounded 1c';font-weight:900;font-size:5mm;line-height:1.3;color:#0f5c9c}
+.cg em{font-style:normal;color:#ff6a00}
+.tx{position:absolute;left:7mm;top:29.5mm;width:52mm;font-size:2.3mm;font-weight:500;line-height:1.75}
+.tx b{color:#0159d7;font-weight:900}
+.stars{position:absolute;left:7mm;top:42.5mm;display:flex;gap:.8mm}
+.stars svg{width:3.4mm;height:3.4mm}
+.qr{position:absolute;right:7mm;top:17mm;width:20mm;text-align:center}
+.qr .bx{width:20mm;height:20mm;background:#fff;padding:.8mm;border-radius:1mm;box-shadow:0 0 0 .25mm #d6e4f2;position:relative}
+.qr svg{width:100%;height:100%;display:block}
+.qr p{white-space:nowrap;margin-left:-3mm;margin-right:-3mm;font-size:1.85mm;font-weight:700;color:#0159d7;margin-top:1mm;line-height:1.4}
+.tmp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.8);color:#d33;font-weight:900;font-size:2.6mm;text-align:center;line-height:1.3}
+.ln{position:absolute;left:0;right:0;bottom:0;height:5mm;background:linear-gradient(90deg,#0159d7,#1f9fe0 60%,#5cc3f0)}
+.ln::before{content:"";position:absolute;left:0;width:34mm;top:-1.2mm;height:1.2mm;background:linear-gradient(90deg,#ffa31a,#ff6a00)}
+.nt{position:absolute;left:7mm;top:43.3mm;font-size:2mm;color:#557;font-weight:700;padding-left:2.4mm;border-left:.6mm solid #ff8a1a;line-height:1.4}
+</style></head><body>
+<section class="c">
+  <svg class="bg" viewBox="0 0 97 61" preserveAspectRatio="none">
+    <line x1="25.42" y1="-39.16" x2="151.50" y2="59.35" stroke="#cfdff0" stroke-width=".35"/>
+    <line x1="23.57" y1="-36.80" x2="149.65" y2="61.71" stroke="#cfdff0" stroke-width=".35" stroke-dasharray="2.4 1.6"/>
+    <line x1="21.72" y1="-34.43" x2="147.80" y2="64.07" stroke="#cfdff0" stroke-width=".35"/>
+  </svg>
+  <div class="lg"><img src="../drastalp/assets/drasta-logo.png" alt=""><b>ドラスタ自動車教習所</b></div>
+  <p class="cg">ご受講ありがとう<br>ございました！</p>
+  <p class="tx">よろしければ、ドラスタでの教習の<br><b>率直なご感想</b>をGoogleの口コミで<br>お聞かせください（1分ほどで書けます）。</p>
+  <p class="nt">いただいた声は、これからの教習づくりに活かします。</p>
+  <div class="qr"><div class="bx"><div id="qr"></div><div class="tmp" id="tmp">仮のQR<br>差し替え待ち</div></div><p>読み取ると口コミの<br>投稿画面が開きます</p></div>
+  <div class="ln"></div>
+</section>
+<script>
+// ↓ Googleビジネスプロフィールの「クチコミを依頼」のリンクに差し替える（差し替えたら REVIEW_READY を true に）
+var REVIEW_URL='https://g.page/r/REPLACE_ME/review';var REVIEW_READY=false;
+var q=qrcode(0,'M');q.addData(REVIEW_URL);q.make();
+document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+if(REVIEW_READY)document.getElementById('tmp').remove();
+</script>
+</body></html>
