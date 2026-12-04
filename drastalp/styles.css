@@ -666,3 +666,28 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .from-osaka p{margin:0 0 6px;line-height:1.8}
 .fo-h{font-weight:800;color:#e05a00}
 .fo-l{margin:0!important}.fo-l a{font-weight:700}
+
+/* ===== サイトメニュー（全ページ共通・カテゴリ別） ===== */
+.hdr{position:sticky}
+.hdrin:not(:has(.nav)) .navtoggle{display:flex}
+.sitemenu .mm-hd{margin:10px 8px 2px;font-size:12px;font-weight:800;color:#8aa0b4;letter-spacing:.08em}
+.sitemenu .mm-guide{color:#e05a00!important}
+.mm-grp{border-bottom:1px solid #eef4fa}
+.mm-grp summary{list-style:none;cursor:pointer;padding:13px 8px;font-size:15px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.mm-grp summary::-webkit-details-marker{display:none}
+.mm-grp summary::after{content:"＋";color:#1f9fe0;font-weight:900}
+.mm-grp[open] summary::after{content:"－"}
+.mm-grp a{display:block;padding:10px 8px 10px 20px!important;font-size:14px!important;font-weight:600!important;border-bottom:none!important}
+@media(min-width:1221px){
+  .sitemenu.open{position:absolute;right:24px;top:100%;width:380px;border-radius:0 0 16px 16px}
+}
+
+/* 試験対策ガイド一覧 */
+.gd-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.gd-jump a{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#eef6fd;color:#0e5c9e}
+.gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:8px 0 10px}
+.gd-card{position:relative;display:block;padding:14px 34px 14px 16px;border:1px solid #d6e8f7;border-radius:14px;background:#fff;color:#1a2b38;transition:transform .15s,box-shadow .15s}
+.gd-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,120,190,.12)}
+.gd-card b{display:block;font-size:15px;color:#0e5c9e;line-height:1.5}
+.gd-card span{display:block;font-size:12.5px;color:#557;margin-top:4px;line-height:1.5}
+.gd-card i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#1f9fe0;font-weight:900}
