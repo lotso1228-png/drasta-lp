@@ -695,14 +695,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 /* ===== 新規開校キャンペーン（キャンペーン終了時はこのブロックごと削除） ===== */
 .cp-chip{display:inline-block;background:linear-gradient(90deg,#ffa31a,#ff4d00);color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px;margin-right:8px;font-style:normal;white-space:nowrap;vertical-align:middle}
 .cp-chip.sm{font-size:11px;padding:2px 8px;margin:0 0 0 4px}
-.cp-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:8px 16px;background:#fff4e6;border-bottom:1px solid #ffd9b0;font-size:13px;font-weight:700;color:#7a3a00;text-align:center}
-.cp-bar b{color:#e04a00;font-size:15px}
-.cp-bar a{color:#e04a00;text-decoration:underline;white-space:nowrap}
-.cp-head{text-align:center;font-weight:800;color:#7a3a00;margin:-20px 0 22px}
+.cp-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:10px 16px;background:linear-gradient(90deg,#ff7a00,#ff3d00);color:#fff;font-size:14px;font-weight:700;text-align:center;box-shadow:0 2px 8px rgba(255,80,0,.25)}
+.cp-bar-h{background:#fff;color:#ff3d00;font-weight:900;padding:3px 12px;border-radius:99px;font-size:13px;white-space:nowrap}
+.cp-bar b{color:#fff200;font-size:17px;font-weight:900}
+.cp-bar a{color:#fff;font-weight:900;text-decoration:underline;white-space:nowrap}
+.cp-head{max-width:760px;margin:-18px auto 26px;padding:14px 18px;border:2px dashed #ff7a00;border-radius:16px;background:#fff6ec;text-align:center}
+.cp-head p{margin:0;color:#7a3a00;font-weight:700}
+.cp-head .cp-head-t{font-size:22px;font-weight:900;color:#ff3d00;margin-bottom:4px}
+.cp-label{display:inline-block;margin:8px 0 0;background:linear-gradient(90deg,#ff7a00,#ff3d00);color:#fff;font-weight:900;font-size:13px;padding:4px 12px;border-radius:8px}
+.cp-price .num,.cp-price .yen{color:#ff3d00!important}
 .cp-was{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 -2px}
 .cp-was s{color:#8a98a6;font-weight:700;font-size:15px}
 .cp-off{background:#ff4d00;color:#fff;font-weight:900;font-size:14px;padding:3px 10px;border-radius:8px}
 .cp-off small{font-size:11px;font-weight:700;margin-left:2px}
 .cp-old{color:#8a98a6;font-size:.9em}
 .cp-n{color:#557}
-.hero-price .cp-chip{display:table;margin:0 0 6px}
+.hero-price .cp-chip{display:table;margin:0 0 6px;font-size:14px;padding:5px 14px;box-shadow:0 3px 10px rgba(255,80,0,.3)}
