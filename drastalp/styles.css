@@ -772,3 +772,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 @media(min-width:1221px){.sitemenu.open{left:auto;right:24px;width:380px}}
 /* ロゴ横の名前：ロゴの青から右下へ明るい水色へのグラデーション */
 .brand-name{background:linear-gradient(160deg,#0159d7 30%,#3fbdf2);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* メニューを開いている間は下の固定LINEボタンを隠し、メニューの最後まで見えるように */
+body:has(.sitemenu.open) .mobilebar,body:has(.sitemenu.open) .float-cta{display:none!important}
+.sitemenu.open{padding-bottom:24px}
