@@ -770,3 +770,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 /* メニューを開いたとき：ヘッダーの下に重ねて表示し、メニューの中だけスクロール */
 .sitemenu.open{position:absolute;left:0;right:0;top:100%;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;z-index:60;box-shadow:0 18px 30px rgba(14,92,158,.18)}
 @media(min-width:1221px){.sitemenu.open{left:auto;right:24px;width:380px}}
+/* ロゴ横の名前：ロゴの青から右下へ明るい水色へのグラデーション */
+.brand-name{background:linear-gradient(160deg,#0159d7 30%,#3fbdf2);-webkit-background-clip:text;background-clip:text;color:transparent}
