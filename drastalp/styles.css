@@ -715,7 +715,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .cp-off small{font-size:11px;font-weight:700;margin-left:2px}
 .cp-old{color:#8a98a6;font-size:.9em}
 .cp-n{color:#557}
-.hero-price .cp-chip{display:table;margin:0 0 8px;font-size:13px;font-weight:800;padding:5px 14px;color:#fff;background:linear-gradient(90deg,#0b2444,#173f73);color:#f6d58e;box-shadow:0 4px 12px rgba(11,36,68,.3)}.hero-price .cp-chip::before{display:inline-block;vertical-align:middle;margin-right:6px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.hero-price .cp-chip{display:table;margin:0 0 8px;font-size:13px;font-weight:800;padding:5px 14px;color:#fff;background:linear-gradient(90deg,#ff9a3d,#ff5a1f);box-shadow:0 4px 12px rgba(255,90,31,.3)}.hero-price .cp-chip::before{display:inline-block;vertical-align:middle;margin-right:6px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 
 /* ===== よく出る○×問題 ===== */
 .oxq{display:grid;gap:12px;margin:12px 0 24px}
@@ -767,102 +767,3 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .pcard:has(.cp-price) .cp-lf{display:block;position:absolute;bottom:-10px;left:0;width:12px;height:10px;font-size:0;background:#6b4a10;clip-path:polygon(0 0,100% 0,100% 100%);transform:none}
 .pcard:has(.cp-price) .cp-lf.r{left:auto;right:0;clip-path:polygon(0 0,100% 0,0 100%)}
 @media(max-width:600px){.pcard:has(.cp-price) .cp-label{margin-left:-34px;margin-right:-34px}}
-
-/* ===== キャンペーン期間中のサイト配色（紺×金）（キャンペーン終了時はこのブロックごと削除） ===== */
-:root{--blue:#b8862b;--blue-d:#0b2444;--navy:#0b2444;--o1:#d9a441;--o2:#a8741a;--card-b:#e8dcbc;--soft:#f7f3ea;--grad-hot:linear-gradient(120deg,#e0b453,#a8741a);--grad-cool:linear-gradient(120deg,#173f73,#0b2444);--focus:#0b2444;--logo-blue:#0b2444;--shadow-lift:0 20px 38px rgba(11,36,68,.18)}
-.scroll-prog{box-shadow:0 0 12px rgba(168,116,26,.45)}
-.hdr-cta{box-shadow:0 6px 14px rgba(168,116,26,.34)}
-.hdr-cta:hover{box-shadow:0 12px 22px rgba(168,116,26,.45)}
-.hero{background:linear-gradient(160deg,#f7f3ea 0%,#efe4cc 55%,#ecdfc2 100%)}
-.hero-bg .o1{background:radial-gradient(circle,#d9a441,transparent 68%)}
-.hero-bg .o3{background:radial-gradient(circle,#c8962e,transparent 68%)}
-.grid-glow{background-image:linear-gradient(rgba(11,36,68,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,36,68,.06) 1px,transparent 1px)}
-.eyebrow{box-shadow:0 8px 18px rgba(168,116,26,.26)}
-.tag{border:2px solid #e8dcbc;box-shadow:0 4px 10px rgba(11,36,68,.08)}
-.cta-lg{background:linear-gradient(180deg,#d9a441,#a8741a);box-shadow:0 14px 30px rgba(168,116,26,.4)}
-.cta-lg:hover{box-shadow:0 22px 40px rgba(168,116,26,.5)}
-.hero-photo{box-shadow:0 26px 54px rgba(11,36,68,.24)}
-.hero-blob{filter:drop-shadow(0 12px 20px rgba(11,36,68,.2))}
-.rcard{box-shadow:0 8px 20px rgba(11,36,68,.07)}
-.psec{background:linear-gradient(180deg,#fbf8f1,#eaf5fd)}
-.pcard{box-shadow:0 14px 34px rgba(11,36,68,.12)}
-.pcard:hover{box-shadow:0 26px 48px rgba(11,36,68,.22)}
-.ptag{box-shadow:0 6px 14px rgba(168,116,26,.35)}
-.fnum{box-shadow:0 4px 12px rgba(168,116,26,.4)}
-.fphoto{border:3px solid #f1e8d4}
-.fnote{background:#f7f3ea}
-.esec{background:linear-gradient(180deg,#fbf8f1,#fff)}
-.ecard{box-shadow:0 10px 24px rgba(11,36,68,.09)}
-.ftable{box-shadow:0 8px 20px rgba(11,36,68,.07)}
-.faqsec{background:linear-gradient(180deg,#fff,#fbf8f1)}
-.faq[open]{box-shadow:0 14px 30px rgba(11,36,68,.14)}
-.fcta{background:linear-gradient(160deg,#efe4cc,#eadcb8)}
-.fcta::before{background:radial-gradient(circle at 20% 20%,rgba(11,36,68,.16),transparent 45%),radial-gradient(circle at 80% 80%,rgba(108,194,74,.14),transparent 45%)}
-.ftr{background:linear-gradient(120deg,#0b2444,#173f73);color:#f5efe2}
-.ftr-nap{color:#f5efe2}
-.float-cta{box-shadow:0 14px 30px rgba(168,116,26,.5)}
-.ltable{box-shadow:0 8px 20px rgba(11,36,68,.07)}
-.lnote{border:1px dashed #d9a441}
-.back-home{box-shadow:0 10px 22px rgba(168,116,26,.32)}
-.back-home:hover{box-shadow:0 16px 30px rgba(168,116,26,.45)}
-.ghero{background:linear-gradient(160deg,#f7f3ea 0%,#efe4cc 55%,#ecdfc2 100%)}
-.gcard{box-shadow:0 8px 20px rgba(11,36,68,.07)}
-.gcontact{box-shadow:0 14px 34px rgba(11,36,68,.12)}
-.skip:focus{box-shadow:0 6px 18px rgba(11,36,68,.4)}
-.mobmenu a{border-bottom:1px solid #f1ebdd}
-.mobmenu .mm-cta{background:linear-gradient(180deg,#d9a441,#a8741a);box-shadow:0 8px 18px rgba(168,116,26,.35)}
-.pcard2{box-shadow:0 10px 24px rgba(11,36,68,.08)}
-.mobilebar .mb-line{background:linear-gradient(180deg,#d9a441,#a8741a);box-shadow:0 6px 14px rgba(168,116,26,.35)}
-.start3 .fstep{box-shadow:0 8px 20px rgba(11,36,68,.07)}
-.msg-b{box-shadow:0 4px 10px rgba(11,36,68,.08)}
-.qrbox img{box-shadow:0 6px 16px rgba(11,36,68,.14)}
-.season-note{border:1.5px dashed #d9a441}
-@media(max-width:720px){.hero-photo{box-shadow:0 12px 24px rgba(11,36,68,.18)}}
-.ftr .fhd{color:#e6d3a6}
-.ftr .fnav a{color:#f5efe2}
-.quiz-go{box-shadow:0 8px 18px rgba(11,36,68,.25)}
-.quiz-go:hover{box-shadow:0 10px 22px rgba(11,36,68,.3)}
-.legal .sg-grid li{border:1px solid #ece6d8}
-.sl-h{color:#0b2444}
-.sl-today{border:1px solid #ece6d8}
-.sl-bar i{background:#b8862b}
-.sl-goal button.on{background:#b8862b;border-color:#b8862b}
-.sl-cal-w{border:1px solid #ece6d8}
-.sl-cal .lv1,.sl-leg .lv1{background:#e8d8b0}
-.sl-cal .lv2,.sl-leg .lv2{background:#c8962e}
-.sl-cal .lv3,.sl-leg .lv3{background:#0b2444}
-.sl-cal .now{outline:2px solid #a8741a}
-.sl-card{border:1px solid #ece6d8}
-.oy-pt{border:1px solid #ece6d8}
-.oy-bars{border:1px solid #ece6d8}
-.oy-bv b{color:#0b2444}
-.oy-track i.blue{background:linear-gradient(90deg,#b8862b,#0b2444)}
-.oy-ct.blue{color:#0b2444}
-.oy-box.blue{border-color:#e8d8b0}
-.oy-res.blue{background:#0b2444}
-.oy-arrow{color:#b8862b}
-.legal ol.oy-flow li::before{background:#e8d8b0}
-.oy-n{background:#b8862b}
-.goal .oy-n{background:#a8741a}
-.oy-cc{border:1px solid #ece6d8}
-.oy-cn{background:#0b2444}
-.oy-sum{background:#f7f3ea}
-.aio-sum{border:1px solid #e8dcbc;background:#fbf8f1}
-.legal .aio-sum .aio-h{color:#0b2444}
-.legal .aio-sum li::before{background:#b8862b}
-.pl-nav{color:#0b2444}
-.pl-dots button.on{background:#0b2444}
-.cost-ans{border:2px solid #b8862b}
-.cost-q{color:#0b2444}
-.cost-row>div{border:1px solid #ece2cc}
-.cost-row .hi{border-color:#a8741a}
-.cost-row .hi b{color:#a8741a}
-.from-osaka{border-left:5px solid #a8741a}
-.fo-h{color:#a8741a}
-.sitemenu .mm-guide{color:#a8741a!important}
-.mm-grp{border-bottom:1px solid #f1ebdd}
-.mm-grp summary::after{color:#b8862b}
-.gd-jump a{background:#f7f3ea;color:#0b2444}
-.gd-card{border:1px solid #ece2cc}
-.gd-card b{color:#0b2444}
-.gd-card i{color:#b8862b}
