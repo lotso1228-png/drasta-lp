@@ -728,3 +728,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .oxq-a{margin:0;padding-top:8px;border-top:1px dashed #d9e8f5;font-size:14px;line-height:1.7;color:#334}
 .oxq-a b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;margin-right:8px;color:#fff;font-size:15px;vertical-align:middle}
 .oxq-a b.ok{background:#1f9fe0}.oxq-a b.ng{background:#e8590c}
+/* キャンペーン帯の動き（光が流れる・実施中の点滅・ボタンの脈動） */
+.cp-bar::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:25%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:cpShine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes cpShine{0%{left:-30%}55%,100%{left:120%}}
+.cp-bar .cp-bar-h::before{width:8px;height:8px;border-radius:50%;background:#ff8a3d;animation:cpDot 1.4s ease-in-out infinite}
+@keyframes cpDot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,138,61,.7)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(255,138,61,0)}}
+.cp-bar a{animation:cpPulse 2s ease-in-out infinite}
+@keyframes cpPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,213,142,.7)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(246,213,142,0)}}
+@media(prefers-reduced-motion:reduce){.cp-bar::before,.cp-bar .cp-bar-h::before,.cp-bar a{animation:none}}
