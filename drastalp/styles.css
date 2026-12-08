@@ -715,7 +715,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .cp-off small{font-size:11px;font-weight:700;margin-left:2px}
 .cp-old{color:#8a98a6;font-size:.9em}
 .cp-n{color:#557}
-.hero-price .cp-chip{display:table;margin:0 0 8px;font-size:13px;font-weight:800;padding:5px 14px;color:#fff;background:linear-gradient(90deg,#ff9a3d,#ff5a1f);box-shadow:0 4px 12px rgba(255,90,31,.3)}.hero-price .cp-chip::before{display:inline-block;vertical-align:middle;margin-right:6px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.hero-price .cp-chip{display:table;margin:0 0 8px;font-size:13px;font-weight:800;padding:5px 14px;color:#fff;background:linear-gradient(100deg,#0b2444,#173f73);color:#f6d58e;border:1px solid #d9a441;box-shadow:0 4px 12px rgba(11,36,68,.3)}.hero-price .cp-chip::before{display:inline-block;vertical-align:middle;margin-right:6px;background:#f6c76b;box-shadow:0 0 0 3px rgba(246,199,107,.3)}
 
 /* ===== よく出る○×問題 ===== */
 .oxq{display:grid;gap:12px;margin:12px 0 24px}
