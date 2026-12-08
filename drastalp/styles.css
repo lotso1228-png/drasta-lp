@@ -708,10 +708,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .cp-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#f6c76b,#ff8a3d)}
 .cp-head p{margin:0;color:rgba(255,255,255,.82);font-weight:500;font-size:14px}
 .cp-head .cp-head-t{font-family:'M PLUS Rounded 1c',sans-serif;font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.04em}
-.cp-label{display:inline-flex;width:fit-content;align-self:center;align-items:center;gap:6px;margin:10px 0 0;color:#c2561a;font-weight:800;font-size:12px;letter-spacing:.08em;padding:3px 12px 3px 10px;border:1px solid #f3c6a6;border-radius:99px;background:#fff8f2}
-.cp-label::before{content:"★";font-size:10px;color:#ff8a3d}
-.cp-price .num{background:linear-gradient(90deg,#e8590c,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.cp-price .yen{color:#e8590c!important}
 @media(max-width:600px){.cp-bar{font-size:13px;padding:9px 12px}.cp-head .cp-head-t{font-size:20px}}
 .cp-was{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 -2px}
 .cp-was s{color:#8a98a6;font-weight:700;font-size:15px}
@@ -736,3 +732,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 .cp-bar a{animation:cpPulse 2s ease-in-out infinite}
 @keyframes cpPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,213,142,.7)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(246,213,142,0)}}
 @media(prefers-reduced-motion:reduce){.cp-bar::before,.cp-bar .cp-bar-h::before,.cp-bar a{animation:none}}
+
+/* キャンペーン価格（月桂樹の飾り＋金色の金額） */
+.cp-label{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 4px}
+.cp-lf{font-size:30px;line-height:1;color:#d9a441}
+.cp-lf.r{transform:scaleX(-1)}
+.cp-lt{display:block;font-family:'Noto Serif JP',serif;font-size:14px;font-weight:900;color:#a8741a;letter-spacing:.1em}
+.cp-le{display:block;font-family:Montserrat,sans-serif;font-size:9px;font-weight:700;letter-spacing:.35em;color:#c8a050;margin-top:1px}
+.cp-price .num,.cp-price .yen{background:linear-gradient(180deg,#b07a1a,#e8b84a 45%,#8a5a0a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.pcard:has(.cp-price)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,240,200,.5) 50%,transparent 60%);background-size:250% 100%;animation:cpGl 3.5s ease-in-out infinite;pointer-events:none;border-radius:inherit}
+@keyframes cpGl{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.pcard:has(.cp-price)::after{animation:none;display:none}}
