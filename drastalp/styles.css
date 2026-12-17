@@ -775,3 +775,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.cta-lg:focus-visible
 /* メニューを開いている間は下の固定LINEボタンを隠し、メニューの最後まで見えるように */
 body:has(.sitemenu.open) .mobilebar,body:has(.sitemenu.open) .float-cta{display:none!important}
 .sitemenu.open{padding-bottom:24px}
+/* 3ステップ欄：中身の長さで列幅が偏らないよう、3列を均等に固定 */
+.frow.start3{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+@media(max-width:980px){.frow.start3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.frow.start3{grid-template-columns:1fr}}
