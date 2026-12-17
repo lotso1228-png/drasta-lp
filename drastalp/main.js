@@ -162,6 +162,7 @@ document.addEventListener('click', function (e) {
   if (!a || typeof gtag !== 'function') return;
   // ボタンの種類 → 計測名（上から順に判定）
   var map = [
+    ['.dc-panel', 'chat'],
     ['.hdr-cta', 'header'], ['.mm-cta', 'menu'], ['.mb-line', 'mobile_bar'], ['.mobilebar', 'mobile_bar'],
     ['.float-cta', 'float'], ['.cta-mid', 'price'], ['.fstep-link', 'flow'], ['.faq-more', 'faq'],
     ['.pulse', 'bottom'], ['.guide-cta', 'guide_bottom'], ['.hdr', 'header']
@@ -171,3 +172,6 @@ document.addEventListener('click', function (e) {
   if (!where) { var s = a.closest('section[id]'); where = s ? (s.id === 'top' || s.id === 'hero' ? 'hero' : s.id) : 'page'; }
   gtag('event', 'line_click', { link_location: where, page_path: location.pathname });
 });
+
+/* よくある質問チャット（chatbot.js）を読み込む */
+(function(){var s=document.createElement('script');s.src='/chatbot.js?v=1';s.defer=true;document.body.appendChild(s);})();
