@@ -174,4 +174,4 @@ document.addEventListener('click', function (e) {
 });
 
 /* よくある質問チャット（chatbot.js）を読み込む */
-(function(){var s=document.createElement('script');s.src='/chatbot.js?v=2';s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='/chatbot.js?v=3';s.defer=true;document.body.appendChild(s);})();
