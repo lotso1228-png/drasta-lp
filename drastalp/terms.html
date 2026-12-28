@@ -227,6 +227,11 @@
 <input id="name" name="name" type="text" maxlength="40" autocomplete="name" aria-describedby="name-h" required></div>
 <div class="q"><label for="email">メールアドレス<span class="req">必須</span></label><p class="hint" id="email-h">同意内容の控えをお送りします</p>
 <input id="email" name="email" type="email" maxlength="100" autocomplete="email" inputmode="email" aria-describedby="email-h" required></div>
+<fieldset class="q"><legend>お申し込みのコース<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="course" value="普通コース" required><span>普通コース</span></label>
+<label class="ch"><input type="radio" name="course" value="経験者コース" required><span>経験者コース（運転経験がある方向け）</span></label></fieldset>
+<div class="q"><label for="amount">教習料金の総額（税込・円）<span class="req">必須</span></label><p class="hint" id="amount-h">LINEでご案内した金額を、数字で入力してください。分割払いの方も総額をご入力ください。ご案内がまだの方は、送信する前にLINEでお問い合わせください。</p>
+<input id="amount" name="amount" type="text" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="amount-h" data-yen required></div>
 <div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="q agree"><label class="ch"><input type="checkbox" name="agree" value="同意" required><span>利用規約の内容に同意の上、承諾します。</span></label></div><div class="q agree"><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
 <p class="fm-err" role="alert" hidden></p>
@@ -243,6 +248,6 @@
 </main>
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
-<script src="forms.js?v=3"></script>
+<script src="forms.js?v=4"></script>
 </body>
 </html>

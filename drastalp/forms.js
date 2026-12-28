@@ -39,13 +39,20 @@
       return i.type === 'radio' ? '1つ選んでください' : i.type === 'checkbox' ? 'チェックを入れてください' : '入力してください';
     }
     if (i.type === 'email' && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(i.value.trim())) return 'メールアドレスの形を確認してください';
+    if (i.hasAttribute('data-yen')) { yen(i); if (!/^[1-9][\d,]{4,8}$/.test(i.value)) return '金額を数字で入力してください（「万」は使わず、1円単位で）'; }
     if (!i.checkValidity()) return '入力内容を確認してください';
     return '';
+  }
+  // 金額：全角・カンマ・「円」付きでも受け付けて「200,000」の形にそろえる
+  function yen(i) {
+    var n = i.value.normalize('NFKC').replace(/[,、円¥\\\s]/g, '');
+    if (/^[1-9]\d{3,6}$/.test(n)) i.value = Number(n).toLocaleString('ja-JP');
   }
   function fail(msg) { err.textContent = msg; err.hidden = false; }
 
   form.addEventListener('change', function (e) {
     branch();
+    if (e.target.hasAttribute('data-yen')) yen(e.target);
     var q = e.target.closest('.q');
     if (q && q.classList.contains('bad')) mark(q, check(q));
   });

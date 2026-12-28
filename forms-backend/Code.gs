@@ -20,7 +20,9 @@ var FORMS = {
     ['privacy', 'プライバシーポリシー', 1]] },
   terms: { sheet: '利用規約（サイト）', fields: [
     ['name', 'お名前', 1], ['email', 'メールアドレス', 1], ['agree', '利用規約への同意', 1],
-    ['version', '同意した規約の版', 1], ['privacy', 'プライバシーポリシー', 1]] }
+    ['version', '同意した規約の版', 1], ['privacy', 'プライバシーポリシー', 1],
+    // 画面では必須。欄がなかった頃のページからの送信も受け付けるため、ここでは任意にする
+    ['course', '申込コース'], ['amount', '教習料金の総額（税込・円）']] }
 };
 
 function doPost(e) {
@@ -35,6 +37,8 @@ function doPost(e) {
     if (d.form === 'terms') {
       if (a.version !== TERMS_VERSION) return reply({ ok: false, error: 'version' });
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return reply({ ok: false, error: 'email' });
+      if (a.course && !/^(普通コース|経験者コース)$/.test(a.course)) return reply({ ok: false, error: 'course' });
+      if (a.amount && !/^[1-9][\d,]{3,8}$/.test(a.amount)) return reply({ ok: false, error: 'amount' });
     }
     var id = String(d.id || '').slice(0, 60);
     var now = new Date(), cache = CacheService.getScriptCache();
@@ -50,6 +54,10 @@ function doPost(e) {
         sh.appendRow(['受付日時'].concat(def.fields.map(function (f) { return f[1]; })));
         sh.setFrozenRows(1);
       }
+      // あとから項目を足したときに、空いている見出しだけを書き足す
+      var head = sh.getRange(1, 1, 1, def.fields.length + 1), titles = head.getValues()[0], blank = false;
+      def.fields.forEach(function (f, i) { if (titles[i + 1] === '') { titles[i + 1] = f[1]; blank = true; } });
+      if (blank) head.setValues([titles]);
       sh.appendRow([now].concat(def.fields.map(function (f) { return clean(a[f[0]]); })));
       if (id) cache.put('id:' + id, '1', 21600);
     } finally { lock.releaseLock(); }
@@ -69,7 +77,12 @@ function clean(v) {
   return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 
-// スタッフへの通知。個人情報はお名前とLINEの表示名だけにして、詳しい回答はシートで見る
+// 申込コースと金額（利用規約フォームだけ）
+function order(a) {
+  return a.amount ? 'お申し込みのコース：' + a.course + '\n教習料金の総額：' + a.amount + '円（税込）\n' : '';
+}
+
+// スタッフへの通知。個人情報はお名前とLINEの表示名（規約は申込内容も）だけにして、詳しい回答はシートで見る
 function notify(sheet, gid, a) {
   try {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
@@ -78,7 +91,7 @@ function notify(sheet, gid, a) {
       subject: '【新しい回答】' + sheet + '：' + one(a.name) + ' 様',
       body: 'サイトのフォームに新しい回答が届きました。\n\n' +
         'フォーム：' + sheet + '\nお名前：' + one(a.name) + '\n' +
-        (a.line_name ? 'LINEの表示名：' + one(a.line_name) + '\n' : '') +
+        (a.line_name ? 'LINEの表示名：' + one(a.line_name) + '\n' : '') + order(a) +
         '\n回答を見る：\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid + '\n'
     });
   } catch (err) { console.error(err); }
@@ -92,8 +105,8 @@ function notifyLine(sheet, gid, a) {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
     var head = sheet.indexOf('利用規約') === 0 ? '利用規約への同意が届きました' : '事前確認の回答が届きました';
     pushLine('【' + head + '】' + (/テスト$/.test(sheet) ? '※テスト' : '') + '\nお名前：' + one(a.name) + ' 様' +
-      (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') +
-      '\n\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid);
+      (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') + '\n' + order(a) +
+      '\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid);
   } catch (err) { console.error(err); }
 }
 
@@ -125,6 +138,7 @@ function sendCopy(a, now, cache) {
       subject: '【ドラスタ自動車教習所】利用規約への同意内容の控え',
       body: '利用規約への同意を受け付けました。控えとして保管してください。\n\n' +
         'お名前：' + String(a.name).replace(/[\r\n]/g, ' ').slice(0, 40) + '\n' +
+        order(a) +
         '受付日時：' + Utilities.formatDate(now, 'Asia/Tokyo', 'yyyy年M月d日 HH:mm') + '\n' +
         '規約の版：' + TERMS_VERSION + '\n\n' +
         'お心当たりがない場合は、お手数ですが drastads@gmail.com までご連絡ください。\n\n' +
