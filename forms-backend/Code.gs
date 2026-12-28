@@ -54,6 +54,7 @@ function doPost(e) {
       if (id) cache.put('id:' + id, '1', 21600);
     } finally { lock.releaseLock(); }
     notify(name, sh.getSheetId(), a);
+    notifyLine(name, sh.getSheetId(), a);
     if (d.form === 'terms') sendCopy(a, now, cache);
     return reply({ ok: true });
   } catch (err) {
@@ -81,6 +82,36 @@ function notify(sheet, gid, a) {
         '\n回答を見る：\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid + '\n'
     });
   } catch (err) { console.error(err); }
+}
+
+// スタッフのLINEへの通知。プロジェクトの設定 > スクリプト プロパティ に次の2つがあるときだけ送る
+//   LINE_TOKEN：Messaging API のチャネルアクセストークン（長期）
+//   LINE_TO   ：通知を受ける人のユーザーID（U から始まる33文字）
+function notifyLine(sheet, gid, a) {
+  try {
+    var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
+    var head = sheet.indexOf('利用規約') === 0 ? '利用規約への同意が届きました' : '事前確認の回答が届きました';
+    pushLine('【' + head + '】' + (/テスト$/.test(sheet) ? '※テスト' : '') + '\nお名前：' + one(a.name) + ' 様' +
+      (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') +
+      '\n\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid);
+  } catch (err) { console.error(err); }
+}
+
+function pushLine(text) {
+  var p = PropertiesService.getScriptProperties(), token = p.getProperty('LINE_TOKEN'), to = p.getProperty('LINE_TO');
+  if (!token || !to) return 'LINE_TOKEN か LINE_TO が未設定です';
+  var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token.trim() },
+    payload: JSON.stringify({ to: to.trim(), messages: [{ type: 'text', text: text }] })
+  });
+  if (res.getResponseCode() !== 200) console.error('LINE ' + res.getResponseCode() + ' ' + res.getContentText());
+  return res.getResponseCode() + ' ' + res.getContentText();
+}
+
+// LINE通知の確認用。エディタで実行すると、スタッフのLINEにテスト通知が1通届く
+function testLine() {
+  Logger.log(pushLine('ドラスタ サイトフォームの通知テストです。'));
 }
 
 // 同意内容の控え。保存は済んでいるので、メールの失敗で全体を失敗にしない
