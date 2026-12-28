@@ -21,14 +21,14 @@
       if (!r.ok) throw new Error(r.error);
       show(r);
       load.hidden = !action;
-      if (action) load.textContent = (action === '確定' ? '確定しました。' : 'お断りしました。') + (r.mailed ? 'お客様にメールでお知らせしました。' : 'お客様へのメールは送れませんでした。LINEでご連絡ください。');
+      if (action) load.textContent = (action === '確定' ? '確定しました。' : 'お断りしました。') + (r.mailed ? 'お客様に' + (r.mailed === 'line' ? '公式LINE' : 'メール') + 'でお知らせしました。' : 'お客様へのお知らせは送れませんでした。LINEのトークでご連絡ください。');
     }).catch(function (e) {
       load.hidden = true; err.hidden = false; err.textContent = WHY[e.message] || '通信できませんでした。もう一度開いて、状態を確認してください。';
     }).then(function () { btns.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); });
   }
   btns.addEventListener('click', function (e) {
     var a = e.target.dataset.a;
-    if (a && confirm(a === '確定' ? 'この予約を確定して、お客様にメールで知らせますか？' : 'この予約をお断りして、お客様にメールで知らせますか？')) call(a);
+    if (a && confirm(a === '確定' ? 'この予約を確定して、お客様に知らせますか？' : 'この予約をお断りして、お客様に知らせますか？')) call(a);
   });
   call('');
 })();

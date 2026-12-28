@@ -97,7 +97,7 @@
     }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw new Error(r.error || 'rejected');
       var done = document.getElementById('done');
-      done.querySelector('.fm-donetext').textContent = form.dataset.done;
+      done.querySelector('.fm-donetext').textContent = form.dataset.done.replace('{by}', r.by === 'line' ? '公式LINE' : 'メール');
       form.hidden = true; done.hidden = false;
       window.scrollTo(0, 0); done.focus();
     }).catch(function (e) {

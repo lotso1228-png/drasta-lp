@@ -118,8 +118,8 @@ function notifyLine(sheet, gid, a) {
   } catch (err) { console.error(err); }
 }
 
-function pushLine(text) {
-  var p = PropertiesService.getScriptProperties(), token = p.getProperty('LINE_TOKEN'), to = p.getProperty('LINE_TO');
+function pushLine(text, user) { // user がなければスタッフに送る
+  var p = PropertiesService.getScriptProperties(), token = p.getProperty('LINE_TOKEN'), to = user || p.getProperty('LINE_TO');
   if (!token || !to) return 'LINE_TOKEN か LINE_TO が未設定です';
   var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
@@ -239,6 +239,30 @@ function isMember(ss, live, name, email) {
   });
 }
 
+// 予約ページをLINEの中で開いた方の、公式LINEでの宛先を確かめる。届かない場合は空を返し、メールで送る
+function lineUser(idToken) {
+  var p = PropertiesService.getScriptProperties(), channel = p.getProperty('LIFF_CHANNEL'), token = p.getProperty('LINE_TOKEN');
+  if (!idToken || !channel || !token) return '';
+  try {
+    var r = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', { method: 'post', muteHttpExceptions: true,
+      payload: { id_token: String(idToken).slice(0, 4000), client_id: channel.trim() } });
+    if (r.getResponseCode() !== 200) return '';
+    var id = JSON.parse(r.getContentText()).sub;
+    return isFriend(id) ? id : '';
+  } catch (err) { console.error(err); return ''; }
+}
+// 友だちでない方やブロック中の方は、送信が成功扱いでも届かないため、先に確かめる
+function isFriend(id) {
+  if (!/^U[0-9a-f]{32}$/.test(id)) return false;
+  return UrlFetchApp.fetch('https://api.line.me/v2/bot/profile/' + id, { muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + PropertiesService.getScriptProperties().getProperty('LINE_TOKEN').trim() } }).getResponseCode() === 200;
+}
+// お客様へのお知らせ。LINEで送れなければメールで送る。戻り値は line / mail / 空（どちらも失敗）
+function tellCustomer(user, email, subject, body) {
+  try { if (user && isFriend(user) && pushLine(body.replace('公式LINEでご連絡', 'このトークでご連絡'), user).indexOf('200') === 0) return 'line'; } catch (err) { console.error(err); }
+  return customerMail(email, subject, body) ? 'mail' : '';
+}
+
 function booking(d) {
   var a = d.answers || {}, live = d.live === true, hour = Number(a.start), hours = Number(a.hours);
   if (d.website) return reply({ ok: false });
@@ -246,10 +270,11 @@ function booking(d) {
     !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max)) return reply({ ok: false, error: 'required' });
   var id = String(d.id || '').slice(0, 60), cache = CacheService.getScriptCache(), row, sh, name = BOOK_SHEET + (live ? '' : 'テスト');
   var label = when(a.date, hour, hours), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
+  var user = lineUser(a.line_token);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    if (id && cache.get('id:' + id)) return reply({ ok: true });
+    if (id && cache.get('id:' + id)) return reply({ ok: true, by: user ? 'line' : 'mail' });
     var cal = bookCalendar(live), ss = SpreadsheetApp.openById(SHEET_ID);
     if (!cal) return reply({ ok: false, error: 'closed' });
     if (!isMember(ss, live, a.name, a.email)) return reply({ ok: false, error: 'member' });
@@ -266,12 +291,12 @@ function booking(d) {
     sh = ss.getSheetByName(name);
     if (!sh) {
       sh = ss.insertSheet(name, ss.getNumSheets());
-      sh.appendRow(['受付日時', '状態', 'お名前', 'メールアドレス', '教習', '練習日時', '時間数', '送迎', '連絡事項', '予約番号', 'カレンダーの予定']);
+      sh.appendRow(['受付日時', '状態', 'お名前', 'メールアドレス', '教習', '練習日時', '時間数', '送迎', '連絡事項', '予約番号', 'カレンダーの予定', 'LINEの宛先']);
       sh.setFrozenRows(1);
     }
     var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, hour), jst(a.date, hour + hours));
     ev.setTag('email', mail); ev.setTag('state', '仮');
-    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId()]);
+    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId(), user]);
     if (id) cache.put('id:' + id, '1', 21600);
     cache.remove('slots:' + live);
   } finally { lock.releaseLock(); }
@@ -281,9 +306,10 @@ function booking(d) {
     '\n送迎：' + (one(a.pickup) || 'なし') + '\n\n承認・お断りはこちら\n' + url;
   try { pushLine(text); } catch (err) { console.error(err); }
   staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
-  customerMail(a.email, '【ドラスタ自動車教習所】練習日の仮予約を受け付けました',
+  // LINEで知らせる方には画面で伝わるため、無料の配信数を使わない
+  if (!user) customerMail(a.email, '【ドラスタ自動車教習所】練習日の仮予約を受け付けました',
     one(a.name) + ' 様\n\n練習日の仮予約を受け付けました。まだ確定ではありません。\n確認のうえ、確定したらメールでお知らせします。\n\n教習：' + a.type + '\n日時：' + label);
-  return reply({ ok: true });
+  return reply({ ok: true, by: user ? 'line' : 'mail' });
 }
 
 function staffMail(subject, body) {
@@ -312,7 +338,7 @@ function decide(d) {
       if (i >= 0) { n = i + 2; sh = s; live = l; }
     });
     if (!n) return reply({ ok: false, error: 'notfound' });
-    r = sh.getRange(n, 1, 1, 11).getValues()[0];
+    r = sh.getRange(n, 1, 1, 12).getValues()[0];
     if (d.action === '確定' || d.action === 'お断り') {
       if (r[1] !== '仮予約') return reply({ ok: false, error: 'done', state: r[1] });
       var ev = bookCalendar(live).getEventById(r[10]);
@@ -328,9 +354,9 @@ function decide(d) {
   if (mailed) {
     var detail = '教習：' + r[4] + '\n日時：' + r[5];
     mailed = r[1] === '確定' ?
-      customerMail(r[3], '【ドラスタ自動車教習所】練習日が確定しました', r[2] + ' 様\n\n練習日が確定しました。\n\n' + detail + '\n送迎：' + (r[7] || 'なし') +
+      tellCustomer(r[11], r[3], '【ドラスタ自動車教習所】練習日が確定しました', r[2] + ' 様\n\n練習日が確定しました。\n\n' + detail + '\n送迎：' + (r[7] || 'なし') +
         '\n\n変更や取り消しは、予約日の3日前の23:59までに公式LINEでご連絡ください。過ぎるとキャンセル料がかかります。') :
-      customerMail(r[3], '【ドラスタ自動車教習所】練習日のご希望について', r[2] + ' 様\n\n申し訳ありません。次の日時は、ご用意ができませんでした。\nお手数ですが、別の日時でもう一度ご予約ください。\n\n' + detail);
+      tellCustomer(r[11], r[3], '【ドラスタ自動車教習所】練習日のご希望について', r[2] + ' 様\n\n申し訳ありません。次の日時は、ご用意ができませんでした。\nお手数ですが、別の日時でもう一度ご予約ください。\n\n' + detail);
   }
   return reply({ ok: true, state: r[1], mailed: mailed, name: r[2], type: r[4], when: r[5], hours: r[6], pickup: r[7], note: r[8] });
 }

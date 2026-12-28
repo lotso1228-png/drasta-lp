@@ -51,4 +51,20 @@
   });
   form.addEventListener('formfail', function (e) { if (e.detail === 'taken') get(); });
   draws(); get();
+
+  // LINEの中で開いたときは、確定のお知らせを公式LINEで送れるようにする。失敗してもメールで届くので、予約は止めない
+  var LIFF_ID = ''; // LINE Developers で発行した LIFF ID（公開してよい値）
+  if (LIFF_ID && live) {
+    var sdk = document.createElement('script');
+    sdk.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+    sdk.onload = function () {
+      window.liff.init({ liffId: LIFF_ID }).then(function () {
+        var token = window.liff.isLoggedIn() && window.liff.getIDToken();
+        if (!token) return;
+        form.elements.line_token.value = token;
+        document.querySelector('[data-by]').textContent = '公式LINE';
+      }).catch(function (e) { console.warn(e); });
+    };
+    document.head.appendChild(sdk);
+  }
 })();
