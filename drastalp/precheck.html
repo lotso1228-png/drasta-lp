@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>免許取得についての事前確認 | ドラスタ自動車教習所</title>
+<meta name="description" content="ご案内の前に、受験できる条件やご希望を確認させていただくフォームです。2〜3分ほどで終わります。">
+<!-- お客様専用ページ：検索結果に出さない -->
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f9fe0">
+<meta property="og:title" content="免許取得についての事前確認 | ドラスタ自動車教習所">
+<meta property="og:description" content="ご案内の前に、受験できる条件やご希望を確認させていただくフォームです。2〜3分ほどで終わります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dorasuta-ds.com/precheck">
+<meta property="og:site_name" content="ドラスタ自動車教習所">
+<meta property="og:image" content="https://dorasuta-ds.com/assets/og-image-cp.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="forms.css?v=1">
+</head>
+<body class="formpage">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="hdr"><div class="hdrin">
+  <a class="brand" href="index.html" aria-label="ドラスタ自動車教習所">
+    <img class="logo" src="assets/drasta-logo.png" alt="DRASTA DRIVING SCHOOL" width="400" height="164">
+    <span class="brand-name">ドラスタ自動車教習所</span>
+  </a>
+</div></header>
+<main id="main" class="fm">
+<form class="fm-form" data-form="precheck" data-done="ご回答ありがとうございます。内容を確認し、LINEでご案内します。" novalidate>
+<h1>免許取得についての事前確認</h1>
+<p class="fm-lead">お問い合わせありがとうございます。ご案内の前に、受験できる条件やご希望を確認させてください（2〜3分ほどで終わります）。</p>
+<p class="fm-note">当校の教習は<b>AT限定</b>です。</p>
+<div class="q"><label for="name">お名前（漢字フルネーム）<span class="req">必須</span></label><p class="hint" id="name-h">姓名の間にスペースは入れないでください（例：運転太郎）</p>
+<input id="name" name="name" type="text" maxlength="40" autocomplete="name" aria-describedby="name-h" required></div>
+<div class="q"><label for="line_name">LINEの表示名<span class="req">必須</span></label><p class="hint" id="line_name-h">トーク画面に出るお名前です。ご回答とLINEを照合するために使います</p>
+<input id="line_name" name="line_name" type="text" maxlength="100" aria-describedby="line_name-h" required></div>
+<div class="q"><label for="age">年齢<span class="req">必須</span></label>
+<input id="age" name="age" type="number" maxlength="100" inputmode="numeric" min="10" max="100" required></div>
+<fieldset class="q"><legend>住民票のある都道府県<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="pref" value="奈良県" required><span>奈良県</span></label>
+<label class="ch"><input type="radio" name="pref" value="大阪府" required><span>大阪府</span></label>
+<label class="ch"><input type="radio" name="pref" value="その他" required><span>その他</span></label></fieldset>
+<div class="q" data-when="pref=その他" hidden><label for="pref_other">都道府県名<span class="req">必須</span></label>
+<input id="pref_other" name="pref_other" type="text" maxlength="20" required></div>
+<fieldset class="q"><legend>これまでの免許について<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="license" value="取得したことがない" required><span>取得したことがない</span></label>
+<label class="ch"><input type="radio" name="license" value="原付・二輪などを持っている" required><span>原付・二輪などを持っている</span></label>
+<label class="ch"><input type="radio" name="license" value="失効した" required><span>失効した</span></label>
+<label class="ch"><input type="radio" name="license" value="取り消しになった" required><span>取り消しになった</span></label>
+<label class="ch"><input type="radio" name="license" value="その他" required><span>その他</span></label></fieldset>
+<div class="q" data-when="license=その他" hidden><label for="license_other">免許について詳しくお書きください<span class="req">必須</span></label>
+<input id="license_other" name="license_other" type="text" maxlength="200" required></div>
+<fieldset class="q" data-when="license=取り消しになった" hidden><legend>欠格期間は終わっていますか。取消処分者講習は受けましたか<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="revoked" value="両方とも済んでいる" required><span>両方とも済んでいる</span></label>
+<label class="ch"><input type="radio" name="revoked" value="欠格期間だけ終わっている" required><span>欠格期間だけ終わっている</span></label>
+<label class="ch"><input type="radio" name="revoked" value="まだ終わっていない" required><span>まだ終わっていない</span></label>
+<label class="ch"><input type="radio" name="revoked" value="わからない" required><span>わからない</span></label></fieldset>
+<fieldset class="q"><legend>今、有効な仮免許を持っていますか<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="karimen" value="はい" required><span>はい</span></label>
+<label class="ch"><input type="radio" name="karimen" value="いいえ" required><span>いいえ</span></label></fieldset>
+<div class="q" data-when="karimen=はい" hidden><label for="karimen_exp">仮免許の有効期限<span class="req">必須</span></label>
+<input id="karimen_exp" name="karimen_exp" type="date" maxlength="100" required></div>
+<fieldset class="q"><legend>視力や体調などで、心配なことはありますか<span class="req">必須</span></legend><p class="hint">眼鏡・コンタクトは使用できます。詳しい内容はLINEでお伺いしますので、ここに書く必要はありません</p>
+<label class="ch"><input type="radio" name="health" value="特にない" required><span>特にない</span></label>
+<label class="ch"><input type="radio" name="health" value="相談したいことがある" required><span>相談したいことがある</span></label></fieldset>
+<fieldset class="q"><legend>これまでの運転の経験<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="exp" value="まったくない" required><span>まったくない</span></label>
+<label class="ch"><input type="radio" name="exp" value="教習所に通ったことがある" required><span>教習所に通ったことがある</span></label>
+<label class="ch"><input type="radio" name="exp" value="以前、免許を持っていた" required><span>以前、免許を持っていた</span></label></fieldset>
+<div class="q" data-when="exp=教習所に通ったことがある" hidden><label for="practice">教習所でどのくらい練習しましたか<span class="opt">任意</span></label><p class="hint" id="practice-h">例：技能教習を約10時間、仮免の前まで</p>
+<input id="practice" name="practice" type="text" maxlength="200" aria-describedby="practice-h"></div>
+<fieldset class="q"><legend>お申し込みを希望されるコース<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="course" value="普通コース" required><span>普通コース</span></label>
+<label class="ch"><input type="radio" name="course" value="経験者コース（運転経験がある方向け）" required><span>経験者コース（運転経験がある方向け）</span></label>
+<label class="ch"><input type="radio" name="course" value="相談して決めたい" required><span>相談して決めたい</span></label></fieldset>
+<fieldset class="q" data-multi><legend>通える曜日・時間帯<span class="req">必須</span></legend><p class="hint">あてはまるものをすべて選んでください</p>
+<label class="ch"><input type="checkbox" name="days" value="平日の午前"><span>平日の午前</span></label>
+<label class="ch"><input type="checkbox" name="days" value="平日の午後"><span>平日の午後</span></label>
+<label class="ch"><input type="checkbox" name="days" value="土日の午前"><span>土日の午前</span></label>
+<label class="ch"><input type="checkbox" name="days" value="土日の午後"><span>土日の午後</span></label></fieldset>
+<fieldset class="q"><legend>ご希望のお支払い方法<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="pay" value="一括払い" required><span>一括払い</span></label>
+<label class="ch"><input type="radio" name="pay" value="分割払い" required><span>分割払い</span></label>
+<label class="ch"><input type="radio" name="pay" value="相談して決めたい" required><span>相談して決めたい</span></label></fieldset>
+<fieldset class="q"><legend>どなたかからのご紹介ですか<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="ref" value="紹介ではない" required><span>紹介ではない</span></label>
+<label class="ch"><input type="radio" name="ref" value="紹介された" required><span>紹介された</span></label></fieldset>
+<div class="q" data-when="ref=紹介された" hidden><label for="ref_name">ご紹介者のお名前<span class="req">必須</span></label>
+<input id="ref_name" name="ref_name" type="text" maxlength="40" required></div>
+<div class="q"><label for="note">ご質問や不安なこと<span class="opt">任意</span></label>
+<textarea id="note" name="note" rows="4" maxlength="1000"></textarea></div>
+<div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="q agree"><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。ご回答は、ご案内のためだけに使用します。</span></label></div>
+<p class="fm-err" role="alert" hidden></p>
+<button class="fm-submit" type="submit">回答を送信する</button>
+</form>
+<section class="fm-done" id="done" tabindex="-1" hidden>
+  <p class="fm-check" aria-hidden="true">✓</p>
+  <h1>送信しました</h1>
+  <p class="fm-donetext"></p>
+  <a class="fm-line" href="https://lin.ee/uzNaNTY" target="_blank" rel="noopener noreferrer">LINEに戻る</a>
+</section>
+</main>
+<footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
+<p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
+<script src="forms.js?v=1"></script>
+</body>
+</html>

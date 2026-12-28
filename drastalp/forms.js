@@ -1,0 +1,89 @@
+/* サイト内フォーム（precheck / terms）。送信先は forms-backend/Code.gs */
+(function () {
+  'use strict';
+  var ENDPOINT = ''; // Apps Script のウェブアプリURL（https://script.google.com/macros/s/…/exec）
+  var form = document.querySelector('.fm-form');
+  if (!form) return;
+  var btn = form.querySelector('.fm-submit'), err = form.querySelector('.fm-err'), label = btn.textContent;
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  var FAIL = '送信できませんでした。入力内容は残っています。時間をおいてもう一度お試しいただくか、LINEでご連絡ください。';
+
+  function value(name) {
+    return [].filter.call(form.elements, function (e) {
+      return e.name === name && !e.disabled && (!/radio|checkbox/.test(e.type) || e.checked);
+    }).map(function (e) { return e.value.trim(); }).join('、');
+  }
+  // 条件に合う人にだけ追加の質問を出す。隠した質問は送らない
+  function branch() {
+    form.querySelectorAll('[data-when]').forEach(function (q) {
+      var w = q.dataset.when.split('='), show = value(w[0]) === w[1];
+      q.hidden = !show;
+      q.querySelectorAll('input,textarea').forEach(function (i) { i.disabled = !show; });
+    });
+  }
+  function mark(q, msg) {
+    var p = q.querySelector('.qerr');
+    if (p) p.remove();
+    q.classList.toggle('bad', !!msg);
+    q.querySelectorAll('input,textarea').forEach(function (i) {
+      if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+    });
+    if (msg) { p = document.createElement('p'); p.className = 'qerr'; p.textContent = msg; q.appendChild(p); }
+  }
+  function check(q) {
+    if (q.hidden) return '';
+    var i = q.querySelector('input,textarea');
+    if (q.hasAttribute('data-multi')) return value(i.name) ? '' : '1つ以上選んでください';
+    if (i.required && !value(i.name)) {
+      if (i.validity.badInput) return '数字で入力してください';
+      return i.type === 'radio' ? '1つ選んでください' : i.type === 'checkbox' ? 'チェックを入れてください' : '入力してください';
+    }
+    if (i.type === 'email' && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(i.value.trim())) return 'メールアドレスの形を確認してください';
+    if (!i.checkValidity()) return '入力内容を確認してください';
+    return '';
+  }
+  function fail(msg) { err.textContent = msg; err.hidden = false; }
+
+  form.addEventListener('change', function (e) {
+    branch();
+    var q = e.target.closest('.q');
+    if (q && q.classList.contains('bad')) mark(q, check(q));
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (btn.disabled) return;
+    err.hidden = true;
+    var first = null;
+    form.querySelectorAll('.q').forEach(function (q) {
+      var m = check(q); mark(q, m);
+      if (m && !first) first = q;
+    });
+    if (first) {
+      fail('入力していない項目があるか、内容の確認が必要な項目があります。');
+      first.querySelector('input,textarea').focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'center' });
+      return;
+    }
+    var url = form.dataset.endpoint || ENDPOINT;
+    if (!url) { fail('このフォームは準備中です。お手数ですが、LINEでご連絡ください。'); return; }
+    var answers = {};
+    [].forEach.call(form.elements, function (i) { if (i.name && i.name !== 'website' && !i.disabled) answers[i.name] = value(i.name); });
+    if (form.dataset.version) answers.version = form.dataset.version;
+    btn.disabled = true; btn.textContent = '送信しています…';
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000);
+    fetch(url, {
+      method: 'POST', signal: ac.signal,
+      body: JSON.stringify({ form: form.dataset.form, id: id, website: form.elements.website.value,
+        live: /^(www\.)?dorasuta-ds\.com$/.test(location.hostname), answers: answers })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'rejected');
+      var done = document.getElementById('done');
+      done.querySelector('.fm-donetext').textContent = form.dataset.done;
+      form.hidden = true; done.hidden = false;
+      window.scrollTo(0, 0); done.focus();
+    }).catch(function () { fail(FAIL); }).then(function () {
+      clearTimeout(t); btn.disabled = false; btn.textContent = label;
+    });
+  });
+  branch();
+})();
