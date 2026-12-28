@@ -4,6 +4,7 @@
  * 本番以外のページから送られた回答は、シート名の末尾に「テスト」が付いた別シートに入る。
  */
 var SHEET_ID = '1f-N4zducLxBCfcGLGeEhyQ48DpubtXMIEz78JHTCWK0';
+var NOTIFY_TO = 'drastads@gmail.com'; // 新しい回答の通知先
 var TERMS_VERSION = '2026年12月29日改定';
 
 // [項目名, 見出し, 必須か]
@@ -52,6 +53,7 @@ function doPost(e) {
       sh.appendRow([now].concat(def.fields.map(function (f) { return clean(a[f[0]]); })));
       if (id) cache.put('id:' + id, '1', 21600);
     } finally { lock.releaseLock(); }
+    notify(name, sh.getSheetId(), a);
     if (d.form === 'terms') sendCopy(a, now, cache);
     return reply({ ok: true });
   } catch (err) {
@@ -64,6 +66,21 @@ function doPost(e) {
 function clean(v) {
   v = String(v == null ? '' : v).slice(0, 1000);
   return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+// スタッフへの通知。個人情報はお名前とLINEの表示名だけにして、詳しい回答はシートで見る
+function notify(sheet, gid, a) {
+  try {
+    var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
+    MailApp.sendEmail({
+      to: NOTIFY_TO, name: 'ドラスタ サイトフォーム',
+      subject: '【新しい回答】' + sheet + '：' + one(a.name) + ' 様',
+      body: 'サイトのフォームに新しい回答が届きました。\n\n' +
+        'フォーム：' + sheet + '\nお名前：' + one(a.name) + '\n' +
+        (a.line_name ? 'LINEの表示名：' + one(a.line_name) + '\n' : '') +
+        '\n回答を見る：\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid + '\n'
+    });
+  } catch (err) { console.error(err); }
 }
 
 // 同意内容の控え。保存は済んでいるので、メールの失敗で全体を失敗にしない
