@@ -5,7 +5,12 @@
  */
 var SHEET_ID = '1f-N4zducLxBCfcGLGeEhyQ48DpubtXMIEz78JHTCWK0';
 var NOTIFY_TO = 'drastads@gmail.com'; // 新しい回答の通知先
-var TERMS_VERSION = '2026年12月29日改定';
+var TERMS_VERSION = '2026年12月29日改定（第2版）';
+// 前の版のページからの同意も受け付け、控えには同意した版の文面を載せる（第10条の予約方法と末尾の日付だけが違う）
+var TERMS_PREV = '2026年12月29日改定';
+function termsText(version) {
+  return version === TERMS_PREV ? TERMS.replace('）又は当校ウェブサイト上の予約フォームを通して', '）を通して').replace('改定（第2版）】', '改定】') : TERMS;
+}
 
 // [項目名, 見出し, 必須か]
 var FORMS = {
@@ -38,7 +43,7 @@ function doPost(e) {
       if (def.fields[i][2] && !String(a[def.fields[i][0]] || '').trim()) return reply({ ok: false, error: 'required' });
     }
     if (d.form === 'terms') {
-      if (a.version !== TERMS_VERSION) return reply({ ok: false, error: 'version' });
+      if (a.version !== TERMS_VERSION && a.version !== TERMS_PREV) return reply({ ok: false, error: 'version' });
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return reply({ ok: false, error: 'email' });
       if (a.course && !/^(普通コース|経験者コース)$/.test(a.course)) return reply({ ok: false, error: 'course' });
       if (a.amount && !/^[1-9][\d,]{3,8}$/.test(a.amount)) return reply({ ok: false, error: 'amount' });
@@ -143,9 +148,9 @@ function sendCopy(a, now, cache) {
         'お名前：' + String(a.name).replace(/[\r\n]/g, ' ').slice(0, 40) + '\n' +
         order(a) +
         '受付日時：' + Utilities.formatDate(now, 'Asia/Tokyo', 'yyyy年M月d日 HH:mm') + '\n' +
-        '規約の版：' + TERMS_VERSION + '\n\n' +
+        '規約の版：' + a.version + '\n\n' +
         'お心当たりがない場合は、お手数ですが drastads@gmail.com までご連絡ください。\n\n' +
-        '――――― 利用規約 ―――――\n\n' + TERMS
+        '――――― 利用規約 ―――――\n\n' + termsText(a.version)
     });
   } catch (err) { console.error(err); }
 }
@@ -450,7 +455,7 @@ var TERMS =
   "２．場内教習用コースのうち、教習所コースの予約は当校にて行いますが、試験場コースの予約はお客様ご自身の責任において行わなければならないものとし、試験場コースの予約がされていないことを理由として本サービスの提供ができない場合は、当校はその一切の責任を負わないものとします。なお、この場合、お客様はご自身の責任において、第１１条に基づく振替予約の手続きを行わなければならないものとします。\n" +
   "\n" +
   "第１０条（予約の方法）\n" +
-  "１．本サービスの予約は、原則として本契約の締結後に、お客様とLINE（メッセージ交換用アプリケーションソフトをいいます。以下、同じです。）を通して行います。\n" +
+  "１．本サービスの予約は、原則として本契約の締結後に、お客様とLINE（メッセージ交換用アプリケーションソフトをいいます。以下、同じです。）又は当校ウェブサイト上の予約フォームを通して行います。\n" +
   "\n" +
   "第１１条（振替予約及びキャンセル料）\n" +
   "１．やむを得ない事由がある場合を除き、サービスの提供は前条第１項に基づき確定した予約日時に行います。これにもかかわらず、予約を取り消す必要が生じた場合、お客様は予約日の3日前の23時59分（以下、「予約の取り消し期限」といいます。）までに、LINEにより当校に対して既存の予約の取消しの申し出（以下、「予約の取消し」といいます。予約の取り消し期限を過ぎてからご連絡を頂いたときは、本条第３項に基づくキャンセル料をお支払い頂きます。）を行うものとします。なお、予約の取消しは、次回の予約にかかる手続き（予約の取消し及び次回の予約を併せて、以下、「振替予約」といいます。）及び予約の取消しに関する理由の提出を予約の取消しと同時に行うことを受入れの条件とし、この条件を満たさない予約の取消しは無効なものとみなして第３項に準じキャンセル料の発生対象とします。\n" +
@@ -565,4 +570,4 @@ var TERMS =
   "１．本規約及び本契約の準拠法は、日本法とします。\n" +
   "２．本規約又は本契約に起因又は関連する一切の紛争については、奈良地方裁判所又は奈良簡易裁判所を第一審の専属的合意管轄裁判所とします。\n" +
   "以上\n" +
-  "【2026年11月01日制定／2026年12月29日改定】";
+  "【2026年11月01日制定／2026年12月29日改定（第2版）】";
