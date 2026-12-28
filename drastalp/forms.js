@@ -16,7 +16,7 @@
   // 条件に合う人にだけ追加の質問を出す。隠した質問は送らない
   function branch() {
     form.querySelectorAll('[data-when]').forEach(function (q) {
-      var w = q.dataset.when.split('='), show = value(w[0]) === w[1];
+      var w = q.dataset.when.split('='), show = w.length > 1 ? value(w[0]) === w[1] : !!value(w[0]);
       q.hidden = !show;
       q.querySelectorAll('input,textarea').forEach(function (i) { i.disabled = !show; });
     });
@@ -75,6 +75,9 @@
     if (!url) { fail('このフォームは準備中です。お手数ですが、LINEでご連絡ください。'); return; }
     var answers = {};
     [].forEach.call(form.elements, function (i) { if (i.name && i.name !== 'website' && !i.disabled) answers[i.name] = value(i.name); });
+    // 料金は選んだ金額か、「その他」で入力した金額を送る
+    if (answers.price && answers.price !== 'その他') answers.amount = answers.price;
+    delete answers.price;
     if (form.dataset.version) answers.version = form.dataset.version;
     btn.disabled = true; btn.textContent = '送信しています…';
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000);

@@ -33,3 +33,4 @@
 .fm-check{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--navy);color:#fff;font-size:34px;line-height:64px}
 .fm-pc{margin:20px 0 0;font-weight:700;color:var(--navy)}
 .fm-next{margin:20px 0 0;line-height:1.8}
+.q legend:has(+.ch){padding-bottom:8px}
