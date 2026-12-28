@@ -1,7 +1,7 @@
 /* サイト内フォーム（precheck / terms）。送信先は forms-backend/Code.gs */
 (function () {
   'use strict';
-  var ENDPOINT = ''; // Apps Script のウェブアプリURL（https://script.google.com/macros/s/…/exec）
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec'; // Apps Script のウェブアプリURL（https://script.google.com/macros/s/…/exec）
   var form = document.querySelector('.fm-form');
   if (!form) return;
   var btn = form.querySelector('.fm-submit'), err = form.querySelector('.fm-err'), label = btn.textContent;
