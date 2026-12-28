@@ -28,6 +28,9 @@ var FORMS = {
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
+    if (d.form === 'slots') return slots(d);
+    if (d.form === 'booking') return booking(d);
+    if (d.form === 'decide') return decide(d);
     var def = Object.prototype.hasOwnProperty.call(FORMS, d.form) ? FORMS[d.form] : null;
     if (!def || d.website) return reply({ ok: false });
     var a = d.answers || {};
@@ -154,6 +157,196 @@ function reply(o) {
 // 最初の許可用。エディタで1回だけ実行する（何も保存・送信しない）
 function setup() {
   Logger.log(SpreadsheetApp.openById(SHEET_ID).getName() + ' / メール残り ' + MailApp.getRemainingDailyQuota());
+}
+
+// ===== 練習日の予約 =====
+// 予約専用のカレンダーに、スタッフが受付枠を予定として入れる
+//   「受付 仮免」「受付 本免」… 予約を受ける時間帯
+//   それ以外の予定         … その時間は埋まる（同時に教習できるのは1組。LINEで受けた予約や休みも、予定を入れれば埋まる）
+// 指導員の予定が別のカレンダーにあるときは、スクリプト プロパティ BOOK_BUSY にカレンダーIDを入れる（複数はカンマ区切り）。
+// 時間の決まった予定と、「休み」を含む終日の予定がある時間を受けなくなる
+var BOOK = { from: 3, to: 30, open: 9, close: 17, max: 5, pending: 5 }; // 何日後から何日先まで、営業時間、1日の上限、承認待ちの上限
+var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
+var HOUR = 3600000, DAY = 86400000;
+
+function jst(date, hour) { return new Date(new Date(date + 'T00:00:00+09:00').getTime() + (hour || 0) * HOUR); }
+function ymd(t) { return Utilities.formatDate(new Date(t), 'Asia/Tokyo', 'yyyy-MM-dd'); }
+function when(date, hour, hours) {
+  var w = '日月火水木金土'.charAt(new Date(date + 'T00:00:00Z').getUTCDay()), p = date.split('-');
+  return Number(p[0]) + '年' + Number(p[1]) + '月' + Number(p[2]) + '日（' + w + '）' + hour + ':00〜' + (hour + hours) + ':00';
+}
+function bookCalendar(live) {
+  var id = PropertiesService.getScriptProperties().getProperty(live ? 'BOOK_CAL' : 'BOOK_CAL_TEST');
+  return id ? CalendarApp.getCalendarById(id) : null;
+}
+
+// 予約できる時間を { 仮免: {日付: [9,10,…]}, 本免: {…} } で返す。お客様の情報は含めない
+function openHours(cal) {
+  var first = ymd(Date.now() + BOOK.from * DAY), out = { '仮免': {}, '本免': {} };
+  var start = jst(first).getTime(), end = start + (BOOK.to - BOOK.from + 1) * DAY;
+  var range = function (e) { return { s: e.getStartTime().getTime(), e: e.getEndTime().getTime() }; }, open = [], busy = [];
+  cal.getEvents(new Date(start), new Date(end)).forEach(function (e) {
+    var t = e.getTitle(), r = range(e);
+    if (t.indexOf('受付') !== 0) { busy.push(r); return; }
+    r.t = ['仮免', '本免'].filter(function (k) { return t.indexOf(k) >= 0; });
+    open.push(r);
+  });
+  (PropertiesService.getScriptProperties().getProperty('BOOK_BUSY') || '').split(',').forEach(function (id) {
+    if (!id.trim()) return;
+    var c = CalendarApp.getCalendarById(id.trim());
+    if (!c) throw new Error('BOOK_BUSY のカレンダーを開けません'); // 予定を見落として受け付けるより、止める
+    c.getEvents(new Date(start), new Date(end)).forEach(function (e) {
+      if (!e.isAllDayEvent() || e.getTitle().indexOf('休み') >= 0) busy.push(range(e));
+    });
+  });
+  for (var d = start; d < end; d += DAY) {
+    var date = ymd(d);
+    for (var h = BOOK.open; h < BOOK.close; h++) {
+      var a = d + h * HOUR, b = a + HOUR;
+      if (busy.some(function (x) { return x.s < b && x.e > a; })) continue;
+      ['仮免', '本免'].forEach(function (t) {
+        if (open.some(function (x) { return x.t.indexOf(t) >= 0 && x.s <= a && x.e >= b; })) (out[t][date] = out[t][date] || []).push(h);
+      });
+    }
+  }
+  return out;
+}
+
+function slots(d) {
+  var live = d.live === true, cache = CacheService.getScriptCache(), key = 'slots:' + live, hit = cache.get(key);
+  if (hit) return reply(JSON.parse(hit));
+  var cal = bookCalendar(live);
+  if (!cal) return reply({ ok: false, error: 'closed' });
+  var r = { ok: true, max: BOOK.max, slots: openHours(cal) };
+  cache.put(key, JSON.stringify(r), 60);
+  return reply(r);
+}
+
+// 規約に同意した方か、スタッフが「予約できる方」シートに入れた方だけが予約できる
+function isMember(ss, live, name, email) {
+  var n = function (v) { return String(v).normalize('NFKC').replace(/^'|\s/g, '').toLowerCase(); };
+  return [[FORMS.terms.sheet + (live ? '' : 'テスト'), 1], [MEMBER_SHEET, 0]].some(function (s) {
+    var sh = ss.getSheetByName(s[0]);
+    if (!sh || sh.getLastRow() < 2) return false;
+    return sh.getRange(2, 1 + s[1], sh.getLastRow() - 1, 2).getValues().some(function (r) {
+      return n(r[0]) === n(name) && n(r[1]) === n(email);
+    });
+  });
+}
+
+function booking(d) {
+  var a = d.answers || {}, live = d.live === true, hour = Number(a.start), hours = Number(a.hours);
+  if (d.website) return reply({ ok: false });
+  if (!a.name || !a.email || a.privacy !== '同意' || !/^(仮免|本免)$/.test(a.type) || !/^\d{4}-\d\d-\d\d$/.test(a.date) ||
+    !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max)) return reply({ ok: false, error: 'required' });
+  var id = String(d.id || '').slice(0, 60), cache = CacheService.getScriptCache(), row, sh, name = BOOK_SHEET + (live ? '' : 'テスト');
+  var label = when(a.date, hour, hours), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (id && cache.get('id:' + id)) return reply({ ok: true });
+    var cal = bookCalendar(live), ss = SpreadsheetApp.openById(SHEET_ID);
+    if (!cal) return reply({ ok: false, error: 'closed' });
+    if (!isMember(ss, live, a.name, a.email)) return reply({ ok: false, error: 'member' });
+    var free = openHours(cal)[a.type][a.date] || [];
+    for (var h = hour; h < hour + hours; h++) if (free.indexOf(h) < 0) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
+    var mail = String(a.email).trim().toLowerCase(), used = 0, wait = 0;
+    cal.getEvents(new Date(), new Date(Date.now() + (BOOK.to + 2) * DAY)).forEach(function (e) {
+      if (e.getTag('email') !== mail) return;
+      if (ymd(e.getStartTime()) === a.date) used += (e.getEndTime() - e.getStartTime()) / HOUR;
+      if (e.getTag('state') === '仮') wait++;
+    });
+    if (used + hours > BOOK.max) return reply({ ok: false, error: 'day' });
+    if (wait >= BOOK.pending) return reply({ ok: false, error: 'pending' });
+    sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name, ss.getNumSheets());
+      sh.appendRow(['受付日時', '状態', 'お名前', 'メールアドレス', '教習', '練習日時', '時間数', '送迎', '連絡事項', '予約番号', 'カレンダーの予定']);
+      sh.setFrozenRows(1);
+    }
+    var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, hour), jst(a.date, hour + hours));
+    ev.setTag('email', mail); ev.setTag('state', '仮');
+    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId()]);
+    if (id) cache.put('id:' + id, '1', 21600);
+    cache.remove('slots:' + live);
+  } finally { lock.releaseLock(); }
+  var one = function (v) { return String(v || '').replace(/[\r\n]/g, ' ').slice(0, 100); };
+  var url = (live ? SITE + 'yoyaku-kakunin' : 'http://localhost:5173/yoyaku-kakunin.html') + '#' + token;
+  var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + '\n日時：' + label +
+    '\n送迎：' + (one(a.pickup) || 'なし') + '\n\n承認・お断りはこちら\n' + url;
+  try { pushLine(text); } catch (err) { console.error(err); }
+  staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
+  customerMail(a.email, '【ドラスタ自動車教習所】練習日の仮予約を受け付けました',
+    one(a.name) + ' 様\n\n練習日の仮予約を受け付けました。まだ確定ではありません。\n確認のうえ、確定したらメールでお知らせします。\n\n教習：' + a.type + '\n日時：' + label);
+  return reply({ ok: true });
+}
+
+function staffMail(subject, body) {
+  try { MailApp.sendEmail({ to: NOTIFY_TO, name: 'ドラスタ サイトフォーム', subject: subject, body: body }); } catch (err) { console.error(err); }
+}
+function customerMail(to, subject, body) {
+  try {
+    MailApp.sendEmail({ to: String(to).trim(), name: 'ドラスタ自動車教習所', subject: subject,
+      body: body + '\n\nご不明な点は、ドラスタの公式LINEでお問い合わせください。\n\nドラスタ自動車教習所\n' + SITE });
+    return true;
+  } catch (err) { console.error(err); return false; }
+}
+
+// スタッフ用の確認ページから呼ぶ。推測できない予約番号を知っている人だけが操作できる
+function decide(d) {
+  var token = String(d.token || '');
+  if (!/^[0-9a-f-]{44,46}$/.test(token)) return reply({ ok: false, error: 'notfound' });
+  var lock = LockService.getScriptLock(), r, mailed = null;
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), sh, n = 0, live = true;
+    [true, false].forEach(function (l) {
+      var s = ss.getSheetByName(BOOK_SHEET + (l ? '' : 'テスト'));
+      if (n || !s || s.getLastRow() < 2) return;
+      var i = s.getRange(2, 10, s.getLastRow() - 1, 1).getValues().map(function (x) { return x[0]; }).indexOf(token);
+      if (i >= 0) { n = i + 2; sh = s; live = l; }
+    });
+    if (!n) return reply({ ok: false, error: 'notfound' });
+    r = sh.getRange(n, 1, 1, 11).getValues()[0];
+    if (d.action === '確定' || d.action === 'お断り') {
+      if (r[1] !== '仮予約') return reply({ ok: false, error: 'done', state: r[1] });
+      var ev = bookCalendar(live).getEventById(r[10]);
+      if (d.action === '確定') {
+        if (!ev) return reply({ ok: false, error: 'noevent' });
+        ev.setTitle(ev.getTitle().replace('【仮予約】', '【確定】')); ev.setTag('state', '確定');
+      } else if (ev) ev.deleteEvent();
+      sh.getRange(n, 2).setValue(d.action);
+      r[1] = d.action; mailed = true;
+      CacheService.getScriptCache().remove('slots:' + live);
+    }
+  } finally { lock.releaseLock(); }
+  if (mailed) {
+    var detail = '教習：' + r[4] + '\n日時：' + r[5];
+    mailed = r[1] === '確定' ?
+      customerMail(r[3], '【ドラスタ自動車教習所】練習日が確定しました', r[2] + ' 様\n\n練習日が確定しました。\n\n' + detail + '\n送迎：' + (r[7] || 'なし') +
+        '\n\n変更や取り消しは、予約日の3日前の23:59までに公式LINEでご連絡ください。過ぎるとキャンセル料がかかります。') :
+      customerMail(r[3], '【ドラスタ自動車教習所】練習日のご希望について', r[2] + ' 様\n\n申し訳ありません。次の日時は、ご用意ができませんでした。\nお手数ですが、別の日時でもう一度ご予約ください。\n\n' + detail);
+  }
+  return reply({ ok: true, state: r[1], mailed: mailed, name: r[2], type: r[4], when: r[5], hours: r[6], pickup: r[7], note: r[8] });
+}
+
+// 予約の準備。エディタで1回だけ実行する（カレンダー2つと「予約できる方」シートを作る。2回目以降は何もしない）
+function setupBooking() {
+  var p = PropertiesService.getScriptProperties();
+  [['BOOK_CAL', 'ドラスタ 練習予約'], ['BOOK_CAL_TEST', 'ドラスタ 練習予約（テスト）']].forEach(function (c) {
+    if (!p.getProperty(c[0])) p.setProperty(c[0], CalendarApp.createCalendar(c[1], { timeZone: 'Asia/Tokyo' }).getId());
+  });
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  if (!ss.getSheetByName(MEMBER_SHEET)) {
+    var sh = ss.insertSheet(MEMBER_SHEET, ss.getNumSheets());
+    sh.appendRow(['お名前', 'メールアドレス', 'メモ']); sh.setFrozenRows(1);
+  }
+  // テスト用カレンダーに、動作確認の受付枠を入れる
+  var t = bookCalendar(false), day = ymd(Date.now() + 5 * DAY);
+  if (!t.getEvents(jst(day), jst(day, 24)).length) {
+    t.createEvent('受付 仮免', jst(day, 9), jst(day, 17)); t.createEvent('受付 本免', jst(ymd(Date.now() + 6 * DAY), 10), jst(ymd(Date.now() + 6 * DAY), 15));
+  }
+  Logger.log('準備ができました');
 }
 
 var TERMS =

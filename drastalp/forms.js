@@ -8,6 +8,15 @@
   var id = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var FAIL = '送信できませんでした。入力内容は残っています。時間をおいてもう一度お試しいただくか、LINEでご連絡ください。';
 
+  // 保存側が理由を返したときの案内（予約ページ）
+  var WHY = {
+    taken: 'たった今、この時間が埋まりました。お手数ですが、別の日時を選んでください。',
+    member: 'お名前とメールアドレスを確認できませんでした。利用規約に同意したときと同じ内容か、ご確認ください。わからないときは、LINEでお問い合わせください。',
+    day: '1日に予約できるのは5時間までです。時間を減らすか、別の日を選んでください。',
+    pending: '確認待ちの仮予約が5件あります。確定のお知らせが届いてから、続きをご予約ください。',
+    closed: '今は予約を受け付けていません。お手数ですが、LINEでご連絡ください。'
+  };
+
   function value(name) {
     return [].filter.call(form.elements, function (e) {
       return e.name === name && !e.disabled && (!/radio|checkbox/.test(e.type) || e.checked);
@@ -91,7 +100,10 @@
       done.querySelector('.fm-donetext').textContent = form.dataset.done;
       form.hidden = true; done.hidden = false;
       window.scrollTo(0, 0); done.focus();
-    }).catch(function () { fail(FAIL); }).then(function () {
+    }).catch(function (e) {
+      fail(WHY[e.message] || FAIL);
+      form.dispatchEvent(new CustomEvent('formfail', { detail: e.message }));
+    }).then(function () {
       clearTimeout(t); btn.disabled = false; btn.textContent = label;
     });
   });
