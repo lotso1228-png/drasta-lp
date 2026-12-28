@@ -172,6 +172,7 @@ function setup() {
 // 時間の決まった予定と、「休み」を含む終日の予定がある時間を受けなくなる
 var BOOK = { from: 3, to: 30, open: 9, close: 17, max: 5, pending: 5 }; // 何日後から何日先まで、営業時間、1日の上限、承認待ちの上限
 var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
+var LIFF_CHANNEL = '2013474046'; // 予約ページ用のLINEログインのチャネルID（公開してよい値）
 var HOUR = 3600000, DAY = 86400000;
 
 function jst(date, hour) { return new Date(new Date(date + 'T00:00:00+09:00').getTime() + (hour || 0) * HOUR); }
@@ -241,11 +242,10 @@ function isMember(ss, live, name, email) {
 
 // 予約ページをLINEの中で開いた方の、公式LINEでの宛先を確かめる。届かない場合は空を返し、メールで送る
 function lineUser(idToken) {
-  var p = PropertiesService.getScriptProperties(), channel = p.getProperty('LIFF_CHANNEL'), token = p.getProperty('LINE_TOKEN');
-  if (!idToken || !channel || !token) return '';
+  if (!idToken || !PropertiesService.getScriptProperties().getProperty('LINE_TOKEN')) return '';
   try {
     var r = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', { method: 'post', muteHttpExceptions: true,
-      payload: { id_token: String(idToken).slice(0, 4000), client_id: channel.trim() } });
+      payload: { id_token: String(idToken).slice(0, 4000), client_id: LIFF_CHANNEL } });
     if (r.getResponseCode() !== 200) return '';
     var id = JSON.parse(r.getContentText()).sub;
     return isFriend(id) ? id : '';
