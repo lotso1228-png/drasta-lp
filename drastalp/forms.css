@@ -31,3 +31,4 @@
 .fm-terms p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .fm-done{padding:48px 16px;text-align:center;outline:0}
 .fm-check{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--navy);color:#fff;font-size:34px;line-height:64px}
+.fm-pc{margin:20px 0 0;font-weight:700;color:var(--navy)}

@@ -85,5 +85,10 @@
       clearTimeout(t); btn.disabled = false; btn.textContent = label;
     });
   });
+  // パソコンでは「LINEに戻る」がQRコードの画面になるため、案内文に替える
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+    document.querySelector('.fm-line').hidden = true;
+    document.querySelector('.fm-pc').hidden = false;
+  }
   branch();
 })();
