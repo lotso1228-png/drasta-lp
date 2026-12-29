@@ -6,7 +6,7 @@
   var num = function (v) { return Number(String(v || '').normalize('NFKC').replace(/[^\d]/g, '')); };
   var yen = function (n) { return n.toLocaleString('ja-JP') + '円'; };
   var iso = function (d) { return d.toLocaleDateString('sv-SE'); };
-  function total() { return num(on('price') === 'その他' ? form.elements.amount.value : on('price')); }
+  function total() { return num(on('price')); }
   // 2回目からは100円単位で切り捨て、端数は1回目に足す
   function each(t, n) { var r = Math.floor(t / n / 100) * 100; return { first: t - r * (n - 1), rest: r }; }
   // i か月後の同じ日。その日がない月は月末
@@ -41,7 +41,12 @@
     });
     box.querySelector('p').textContent = '合計 ' + yen(t) + '（税込）';
   }
-  form.addEventListener('change', show);
+  // 料金はコースごとに1つなので、コースを選んだら自動で選ぶ
+  form.addEventListener('change', function () {
+    var p = form.querySelector('[name=price]:enabled');
+    if (on('course') && p) p.checked = true;
+    show();
+  });
   form.addEventListener('input', show);
   form.addEventListener('formcheck', function () {
     form.elements.plan.value = plan().map(function (x) { return x.no + '：' + x.date + ' ' + x.yen; }).join('\n');

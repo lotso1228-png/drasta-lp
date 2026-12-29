@@ -231,12 +231,9 @@
 <label class="ch"><input type="radio" name="course" value="普通コース" required><span>普通コース</span></label>
 <label class="ch"><input type="radio" name="course" value="経験者コース" required><span>経験者コース（運転経験がある方向け）</span></label></fieldset>
 <!-- 料金を変えるときは、下の2つの value と表示の両方を直す -->
-<fieldset class="q" data-when="course" hidden><legend>教習料金の総額（税込）<span class="req">必須</span></legend><p class="hint">LINEでご案内した金額と同じか、ご確認のうえ選んでください。分割払いの方も総額です。</p>
+<fieldset class="q" data-when="course" hidden><legend>教習料金の総額（税込）<span class="req">必須</span></legend><p class="hint">コースごとの料金です。分割払いの方も総額は同じです。</p>
 <label class="ch" data-when="course=普通コース" hidden><input type="radio" name="price" value="200,000" required><span>200,000円（税込）</span></label>
-<label class="ch" data-when="course=経験者コース" hidden><input type="radio" name="price" value="130,000" required><span>130,000円（税込）</span></label>
-<label class="ch"><input type="radio" name="price" value="その他" required><span>その他の金額（別の金額でご案内を受けた方）</span></label></fieldset>
-<div class="q" data-when="price=その他" hidden><label for="amount">ご案内を受けた総額（税込・円）<span class="req">必須</span></label><p class="hint" id="amount-h">数字で入力してください。金額のご案内がまだの方は、送信する前にLINEでお問い合わせください。</p>
-<input id="amount" name="amount" type="text" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="amount-h" data-yen required></div>
+<label class="ch" data-when="course=経験者コース" hidden><input type="radio" name="price" value="130,000" required><span>130,000円（税込）</span></label></fieldset>
 <fieldset class="q"><legend>お支払い方法<span class="req">必須</span></legend>
 <label class="ch"><input type="radio" name="pay" value="一括払い" required><span>一括払い</span></label>
 <label class="ch"><input type="radio" name="pay" value="分割払い" required><span>分割払い</span></label></fieldset>
@@ -278,6 +275,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=8"></script>
-<script src="terms.js?v=2"></script>
+<script src="terms.js?v=3"></script>
 </body>
 </html>
