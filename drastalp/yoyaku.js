@@ -3,7 +3,7 @@
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec'; // forms.js と同じ
   var form = document.querySelector('.fm-form'), load = document.querySelector('.fm-load'), none = document.getElementById('none');
-  var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false;
+  var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false, count = null; // count：受講済みと予約中のコマ数（コースがわかる方だけ）
   var $ = function (id) { return document.getElementById(id); };
   var live = /^(www\.)?dorasuta-ds\.com$/.test(location.hostname);
   function picked(name) { var i = form.querySelector('[name=' + name + ']:checked'); return i ? i.value : ''; }
@@ -80,10 +80,13 @@
     ul.textContent = '';
     parts.forEach(function (p) {
       var li = document.createElement('li'); t += p[1];
-      li.textContent = (p[0] < 12 ? '午前' : '午後') + '　' + p[0] + ':00〜' + (p[0] + p[1]) + ':00（' + p[1] + '時間）'; ul.appendChild(li);
+      li.textContent = (p[0] < 12 ? '午前' : '午後') + '　' + p[0] + ':00〜' + (p[0] + p[1]) + ':00 終了予定（' + p[1] + '時間）'; ul.appendChild(li);
     });
     if (picked('start2') && !picked('hours2')) { var w = document.createElement('li'); w.className = 'yet'; w.textContent = (Number(picked('start2')) < 12 ? '午前' : '午後') + '　' + picked('start2') + ':00から（時間が未選択です）'; ul.appendChild(w); }
     $('sum-t').textContent = t + '時間（' + t + 'コマ）';
+    var c = count && count[picked('type')], left = c ? c.total - c.done - c.booked - t : 0;
+    $('sum-l').hidden = !(c && c.total);
+    if (c && c.total) $('sum-l').textContent = left >= 0 ? '予約後の' + picked('type') + '許の残り ' + left + '／' + c.total + 'コマ' : 'コースの' + c.total + 'コマを' + -left + 'コマ超えています。公式LINEでご相談ください。';
   }
   function get() {
     load.hidden = false; btn.hidden = true;
@@ -118,6 +121,7 @@
   }
   function took(l) { // 受講したコマ数。コースがわからない方には、合計を出さない
     var box = $('took');
+    count = l && l.course ? l.count : null; sum();
     box.textContent = ''; box.hidden = !l; $('course').textContent = l && l.course ? '（' + l.course + '）' : '';
     if (!l) return;
     var add = function (p, tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
@@ -125,7 +129,7 @@
       var c = l.count[t], row = add(box, 'div', 'took-r');
       add(row, 'span', 'took-t', t + '許');
       var n = add(row, 'span', 'took-n', '受講済み '); add(n, 'b', '', String(c.done)); n.appendChild(document.createTextNode((c.total ? '／' + c.total : '') + 'コマ'));
-      add(row, 'span', 'took-w', c.booked ? '予約中 ' + c.booked + 'コマ' : '');
+      add(row, 'span', 'took-w', (c.booked ? '予約中 ' + c.booked + 'コマ' : '') + (c.total ? (c.booked ? '・' : '') + '残り ' + Math.max(0, c.total - c.done - c.booked) + 'コマ' : ''));
       if (c.total) {
         var bar = add(row, 'span', 'took-b'), w = function (v) { return Math.min(100, v / c.total * 100) + '%'; };
         bar.setAttribute('aria-hidden', 'true');
