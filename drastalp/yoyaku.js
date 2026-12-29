@@ -17,7 +17,7 @@
     });
     q.hidden = !list.length;
   }
-  // 練習日を月ごとのカレンダーで出す。予約できる日だけ押せる。予約できる日がない週は省く
+  // 練習日を月ごとのカレンダーで出す。予約できる日（○）だけ押せる
   function calendar(keys) {
     var box = $('dates'), old = picked('date'), DAY = 86400000, W = '日月火水木金土';
     var el = function (tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; return e; };
@@ -28,15 +28,17 @@
       box.appendChild(el('p', 'cal-m', Number(m.slice(0, 4)) + '年' + Number(m.slice(5)) + '月'));
       var g = el('div', 'cal');
       W.split('').forEach(function (w) { var h = el('span', 'cal-w', w); h.setAttribute('aria-hidden', 'true'); g.appendChild(h); });
-      for (var t = sun(utc(ds[0])), end = sun(utc(ds[ds.length - 1])) + 7 * DAY; t < end; t += DAY) {
+      var first = utc(m + '-01'), last = Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0);
+      for (var t = sun(first), end = sun(last) + 7 * DAY; t < end; t += DAY) {
         var d = iso(t), n = String(Number(d.slice(8))), c;
-        if (d.slice(0, 7) !== m) { g.appendChild(el('span', '')); continue; }
-        if (ds.indexOf(d) < 0) { c = el('span', 'cal-x', n); c.setAttribute('aria-hidden', 'true'); g.appendChild(c); continue; }
+        if (d.slice(0, 7) !== m) { g.appendChild(el('span', 'cal-n')); continue; }
+        if (ds.indexOf(d) < 0) { c = el('span', 'cal-x', n); c.appendChild(el('i', '', '×')); c.setAttribute('aria-hidden', 'true'); g.appendChild(c); continue; }
         c = el('label', 'cal-d');
         var i = document.createElement('input');
         i.type = 'radio'; i.name = 'date'; i.value = d; i.required = true; i.checked = d === old;
         i.setAttribute('aria-label', Number(m.slice(5)) + '月' + n + '日（' + W.charAt(new Date(t).getUTCDay()) + '）');
-        c.appendChild(i); c.appendChild(el('span', '', n)); g.appendChild(c);
+        var s = el('span', '', n); s.appendChild(el('i', '', '○'));
+        c.appendChild(i); c.appendChild(s); g.appendChild(c);
       }
       box.appendChild(g);
     });

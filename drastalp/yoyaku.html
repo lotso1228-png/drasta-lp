@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=9">
+<link rel="stylesheet" href="forms.css?v=10">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -43,7 +43,7 @@
 <input id="email" name="email" type="email" maxlength="100" autocomplete="email" inputmode="email" aria-describedby="email-h" required></div>
 <fieldset class="q"><legend>教習の種類<span class="req">必須</span></legend><label class="ch"><input type="radio" name="type" value="仮免" required><span>仮免許の練習</span></label><label class="ch"><input type="radio" name="type" value="本免" required><span>本免許の練習</span></label></fieldset>
 <p class="fm-note" id="none" hidden>今、予約できる日時がありません。お手数ですが、公式LINEでご相談ください。</p>
-<fieldset class="q" id="q-date" hidden><legend>練習日<span class="req">必須</span></legend><p class="hint">枠のある日から選んでください。灰色の日は予約できません</p><div id="dates"></div></fieldset>
+<fieldset class="q" id="q-date" hidden><legend>練習日<span class="req">必須</span></legend><p class="hint">○の日を押して選んでください。×の日は予約できません</p><div id="dates"></div></fieldset>
 <fieldset class="q" id="q-start" hidden><legend>開始時刻<span class="req">必須</span></legend><div class="picks" id="starts"></div></fieldset>
 <fieldset class="q" id="q-hours" hidden><legend>教習時間<span class="req">必須</span></legend><div class="picks" id="hours"></div></fieldset>
 <fieldset class="q" data-when="type=仮免" hidden><legend>送迎（大和八木駅）</legend><label class="ch"><input type="radio" name="pickup" value="希望する" checked><span>希望する</span></label></fieldset>
@@ -67,6 +67,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=9"></script>
-<script src="yoyaku.js?v=7"></script>
+<script src="yoyaku.js?v=8"></script>
 </body>
 </html>
