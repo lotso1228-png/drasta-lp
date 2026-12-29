@@ -57,3 +57,16 @@
 .who[hidden]{display:none}
 .who p{margin:0;font-size:17px}
 .who b{color:var(--navy)}
+/* 予約ページ：練習日のカレンダー */
+.cal-m{margin:14px 0 6px;text-align:center;font-weight:700;color:var(--navy)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-w{padding:4px 0;font-size:13px;font-weight:700}
+.cal>:nth-child(7n+1){color:#c62828}
+.cal>:nth-child(7n){color:#1565c0}
+.cal .cal-x{display:grid;place-items:center;min-height:46px;color:#8a959e}
+.cal-d{position:relative;display:block;min-height:46px;cursor:pointer}
+.cal-d input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.cal-d span{display:grid;place-items:center;height:100%;border:1px solid #9fb8c9;border-radius:10px;background:#fff;font-weight:700}
+.cal-d:hover span{background:#edf6fd}
+.cal-d input:checked+span{border-color:var(--navy);background:var(--navy);color:#fff}
+.cal-d input:focus-visible+span{outline:3px solid #f6c76b;outline-offset:1px}

@@ -17,13 +17,35 @@
     });
     q.hidden = !list.length;
   }
+  // 練習日を月ごとのカレンダーで出す。予約できる日だけ押せる。予約できる日がない週は省く
+  function calendar(keys) {
+    var box = $('dates'), old = picked('date'), DAY = 86400000, W = '日月火水木金土';
+    var el = function (tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; return e; };
+    var utc = function (d) { return new Date(d + 'T00:00:00Z').getTime(); }, iso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+    box.textContent = '';
+    keys.map(function (d) { return d.slice(0, 7); }).filter(function (m, i, a) { return a.indexOf(m) === i; }).forEach(function (m) {
+      var ds = keys.filter(function (d) { return d.slice(0, 7) === m; }), sun = function (t) { return t - new Date(t).getUTCDay() * DAY; };
+      box.appendChild(el('p', 'cal-m', Number(m.slice(0, 4)) + '年' + Number(m.slice(5)) + '月'));
+      var g = el('div', 'cal');
+      W.split('').forEach(function (w) { var h = el('span', 'cal-w', w); h.setAttribute('aria-hidden', 'true'); g.appendChild(h); });
+      for (var t = sun(utc(ds[0])), end = sun(utc(ds[ds.length - 1])) + 7 * DAY; t < end; t += DAY) {
+        var d = iso(t), n = String(Number(d.slice(8))), c;
+        if (d.slice(0, 7) !== m) { g.appendChild(el('span', '')); continue; }
+        if (ds.indexOf(d) < 0) { c = el('span', 'cal-x', n); c.setAttribute('aria-hidden', 'true'); g.appendChild(c); continue; }
+        c = el('label', 'cal-d');
+        var i = document.createElement('input');
+        i.type = 'radio'; i.name = 'date'; i.value = d; i.required = true; i.checked = d === old;
+        i.setAttribute('aria-label', Number(m.slice(5)) + '月' + n + '日（' + W.charAt(new Date(t).getUTCDay()) + '）');
+        c.appendChild(i); c.appendChild(el('span', '', n)); g.appendChild(c);
+      }
+      box.appendChild(g);
+    });
+    $('q-date').hidden = !keys.length;
+  }
   function run(h, s) { var n = 0; while (n < max && h.indexOf(s + n) >= 0) n++; return n; } // 続けて空いている時間数
   function draws() {
     var type = picked('type'), days = data && type ? data[type] : {}, keys = Object.keys(days).sort();
-    draw($('q-date'), $('dates'), 'date', keys.map(function (d) {
-      var p = d.split('-'), w = '日月火水木金土'.charAt(new Date(d + 'T00:00:00Z').getUTCDay());
-      return [d, Number(p[1]) + '月' + Number(p[2]) + '日（' + w + '）'];
-    }));
+    calendar(keys);
     var h = days[picked('date')] || [], s = Number(picked('start'));
     draw($('q-start'), $('starts'), 'start', h.map(function (x) { return [x, x + ':00']; }));
     s = Number(picked('start'));
