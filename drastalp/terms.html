@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=6">
+<link rel="stylesheet" href="forms.css?v=7">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -240,21 +240,22 @@
 <fieldset class="q"><legend>お支払い方法<span class="req">必須</span></legend>
 <label class="ch"><input type="radio" name="pay" value="一括払い" required><span>一括払い</span></label>
 <label class="ch"><input type="radio" name="pay" value="分割払い" required><span>分割払い</span></label></fieldset>
-<p class="fm-note" data-when="pay=分割払い" hidden>LINEでご案内した支払予定（回数・期日・金額）を、そのまま入力してください。ご案内がまだの方は、送信する前にLINEでお問い合わせください。</p>
+<p class="fm-note" data-when="pay=分割払い" hidden>回数を選ぶと、1回あたりの金額と支払予定が表示されます。ご不明な点は、送信する前にLINEでお問い合わせください。</p>
 <fieldset class="q" data-when="pay=分割払い" hidden><legend>支払回数<span class="req">必須</span></legend><div class="picks sm">
-<label class="ch"><input type="radio" name="times" value="2" required><span>2回</span></label>
-<label class="ch"><input type="radio" name="times" value="3" required><span>3回</span></label>
-<label class="ch"><input type="radio" name="times" value="4" required><span>4回</span></label>
-<label class="ch"><input type="radio" name="times" value="5" required><span>5回</span></label>
-<label class="ch"><input type="radio" name="times" value="6" required><span>6回</span></label>
-<label class="ch"><input type="radio" name="times" value="7" required><span>7回</span></label>
-<label class="ch"><input type="radio" name="times" value="8" required><span>8回</span></label>
-<label class="ch"><input type="radio" name="times" value="9" required><span>9回</span></label>
-<label class="ch"><input type="radio" name="times" value="10" required><span>10回</span></label>
-<label class="ch"><input type="radio" name="times" value="11" required><span>11回</span></label>
-<label class="ch"><input type="radio" name="times" value="12" required><span>12回</span></label></div></fieldset>
-<div id="plan" data-when="times" hidden></div>
-<p class="fm-load" id="plan-sum" role="status" hidden></p>
+<label class="ch"><input type="radio" name="times" value="2" required><span>2回<small data-per="2"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="3" required><span>3回<small data-per="3"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="4" required><span>4回<small data-per="4"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="5" required><span>5回<small data-per="5"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="6" required><span>6回<small data-per="6"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="7" required><span>7回<small data-per="7"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="8" required><span>8回<small data-per="8"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="9" required><span>9回<small data-per="9"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="10" required><span>10回<small data-per="10"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="11" required><span>11回<small data-per="11"></small></span></label>
+<label class="ch"><input type="radio" name="times" value="12" required><span>12回<small data-per="12"></small></span></label></div></fieldset>
+<div class="q" data-when="times" hidden><label for="inst1d">1回目の支払期日<span class="req">必須</span></label><p class="hint" id="inst1d-h">今日から1か月以内で選んでください。2回目からは、毎月同じ日になります。</p>
+<input id="inst1d" name="inst1d" type="date" aria-describedby="inst1d-h" required></div>
+<section class="plan" id="plan" aria-live="polite" hidden><h2>お支払い予定</h2><ol></ol><p></p></section>
 <input type="hidden" name="plan">
 <div class="q" data-when="pay=分割払い" hidden><label for="zip">郵便番号<span class="req">必須</span></label>
 <input id="zip" name="zip" type="text" inputmode="numeric" maxlength="8" autocomplete="postal-code" pattern="[0-9０-９]{3}[\-－ー−]?[0-9０-９]{4}" placeholder="634-0000" required></div>
@@ -277,6 +278,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=8"></script>
-<script src="terms.js?v=1"></script>
+<script src="terms.js?v=2"></script>
 </body>
 </html>

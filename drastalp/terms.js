@@ -1,45 +1,50 @@
-/* 利用規約フォームの分割払い。回数だけ期日と金額の欄を出し、合計が総額と合うか確かめる。送信は forms.js */
+/* 利用規約フォームの分割払い。回数から各回の金額と期日を計算して見せ、plan にまとめて送る。送信は forms.js */
 (function () {
   'use strict';
-  var form = document.querySelector('.fm-form'), box = document.getElementById('plan'), sum = document.getElementById('plan-sum');
-  var $ = function (n) { return form.querySelector('[name=' + n + ']:checked'); };
+  var form = document.querySelector('.fm-form'), box = document.getElementById('plan'), first = document.getElementById('inst1d');
+  var on = function (n) { var e = form.querySelector('[name=' + n + ']:checked'); return e ? e.value : ''; };
   var num = function (v) { return Number(String(v || '').normalize('NFKC').replace(/[^\d]/g, '')); };
-  var split = function () { return $('pay') && $('pay').value === '分割払い' && $('times') ? Number($('times').value) : 0; };
-  function total() { var p = $('price'); return p ? num(p.value === 'その他' ? form.elements.amount.value : p.value) : 0; }
-  function rows() {
-    var n = split();
-    while (box.children.length > n) box.lastChild.remove();
-    for (var i = box.children.length + 1; i <= n; i++) {
-      var d = document.createElement('div');
-      d.className = 'inst';
-      d.innerHTML = '<h2>' + i + '回目</h2><div class="q"><label for="inst' + i + 'd">支払期日</label><input id="inst' + i + 'd" name="inst' + i + 'd" type="date" required></div>' +
-        '<div class="q"><label for="inst' + i + 'y">金額（税込・円）</label><input id="inst' + i + 'y" name="inst' + i + 'y" type="text" inputmode="numeric" maxlength="12" autocomplete="off" data-yen required></div>';
-      box.appendChild(d);
-    }
-    box.hidden = !n;
-  }
-  function read() {
-    return [].map.call(box.children, function (d, i) { return { date: d.querySelector('[type=date]').value, yen: num(d.querySelector('[data-yen]').value) }; });
-  }
-  function added() { return read().reduce(function (s, r) { return s + r.yen; }, 0); }
   var yen = function (n) { return n.toLocaleString('ja-JP') + '円'; };
-  function show() {
-    var t = total(), s = added();
-    sum.hidden = !split();
-    sum.textContent = '各回の合計：' + yen(s) + (t ? '／総額：' + yen(t) + (s === t ? '（合っています）' : s < t ? '（あと' + yen(t - s) + '）' : '（' + yen(s - t) + '多くなっています）') : '');
+  var iso = function (d) { return d.toLocaleDateString('sv-SE'); };
+  function total() { return num(on('price') === 'その他' ? form.elements.amount.value : on('price')); }
+  // 2回目からは100円単位で切り捨て、端数は1回目に足す
+  function each(t, n) { var r = Math.floor(t / n / 100) * 100; return { first: t - r * (n - 1), rest: r }; }
+  // i か月後の同じ日。その日がない月は月末
+  function after(s, i) {
+    var p = s.split('-').map(Number), last = new Date(p[0], p[1] + i, 0).getDate();
+    return new Date(p[0], p[1] - 1 + i, Math.min(p[2], last));
   }
-  form.addEventListener('change', function () { rows(); show(); });
+  function plan() {
+    var n = on('pay') === '分割払い' ? Number(on('times')) : 0, t = total();
+    if (!n || t < 10000) return [];
+    var a = each(t, n), out = [];
+    for (var i = 0; i < n; i++) {
+      var d = first.value ? after(first.value, i) : null;
+      out.push({ no: (i + 1) + '回目', date: d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' : '', yen: yen(i ? a.rest : a.first) });
+    }
+    return out;
+  }
+  function show() {
+    var t = total(), r = plan(), now = new Date();
+    first.min = iso(now); first.max = iso(after(first.min, 1));
+    form.querySelectorAll('[data-per]').forEach(function (e) {
+      var a = each(t, Number(e.dataset.per));
+      e.textContent = t < 10000 ? '' : (a.first === a.rest ? '1回 ' : '1回 約') + yen(a.rest);
+    });
+    box.hidden = !r.length;
+    var ol = box.querySelector('ol');
+    ol.textContent = '';
+    r.forEach(function (x) {
+      var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
+      s.textContent = x.no + (x.date ? '　' + x.date : ''); b.textContent = x.yen;
+      li.append(s, b); ol.append(li);
+    });
+    box.querySelector('p').textContent = '合計 ' + yen(t) + '（税込）';
+  }
+  form.addEventListener('change', show);
   form.addEventListener('input', show);
-  form.addEventListener('formcheck', function (e) {
-    form.elements.plan.value = '';
-    if (!split()) return;
-    var r = read(), today = new Date().toLocaleDateString('sv-SE');
-    if (r[0].date < today) e.detail.msg = '1回目の支払期日が過ぎています。日付を確認してください。';
-    else if (r.some(function (x, i) { return i && x.date <= r[i - 1].date; })) e.detail.msg = '支払期日は、1回目から順に遅い日付になるよう入力してください。';
-    else if (added() !== total()) e.detail.msg = '各回の金額の合計（' + yen(added()) + '）が、教習料金の総額（' + yen(total()) + '）と合っていません。';
-    form.elements.plan.value = r.map(function (x, i) {
-      var p = x.date.split('-').map(Number);
-      return (i + 1) + '回目：' + p[0] + '年' + p[1] + '月' + p[2] + '日 ' + yen(x.yen);
-    }).join('\n');
+  form.addEventListener('formcheck', function () {
+    form.elements.plan.value = plan().map(function (x) { return x.no + '：' + x.date + ' ' + x.yen; }).join('\n');
   });
+  show();
 })();
