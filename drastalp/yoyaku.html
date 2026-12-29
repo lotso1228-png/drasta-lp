@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=6">
+<link rel="stylesheet" href="forms.css?v=8">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -35,9 +35,11 @@
 <p class="fm-lead">空いている日時を選んで送信してください。スタッフが確認し、確定したら<span data-by>メール</span>でお知らせします。</p>
 <p class="fm-note">利用規約への同意がお済みの方のページです。変更や取り消しは、公式LINEでご連絡ください。</p>
 <p class="fm-load" role="status">空いている日時を読み込んでいます…</p>
-<div class="q"><label for="name">お名前（漢字フルネーム）<span class="req">必須</span></label><p class="hint" id="name-h">利用規約に同意したときと同じお名前</p>
+<p class="fm-load" id="who-load" role="status" hidden>ご本人を確認しています…</p>
+<div class="who" id="who" hidden><p><b></b> 様</p><button type="button">別の方の予約をする</button></div>
+<div class="q" data-id><label for="name">お名前（漢字フルネーム）<span class="req">必須</span></label><p class="hint" id="name-h">利用規約に同意したときと同じお名前</p>
 <input id="name" name="name" type="text" maxlength="40" autocomplete="name" aria-describedby="name-h" required></div>
-<div class="q"><label for="email">メールアドレス<span class="req">必須</span></label><p class="hint" id="email-h">利用規約に同意したときと同じメールアドレス</p>
+<div class="q" data-id><label for="email">メールアドレス<span class="req">必須</span></label><p class="hint" id="email-h">利用規約に同意したときと同じメールアドレス<span data-next hidden>。次回からは、このLINEで開くと入力を省けます</span></p>
 <input id="email" name="email" type="email" maxlength="100" autocomplete="email" inputmode="email" aria-describedby="email-h" required></div>
 <fieldset class="q"><legend>教習の種類<span class="req">必須</span></legend><label class="ch"><input type="radio" name="type" value="仮免" required><span>仮免許の練習（奈良）</span></label><label class="ch"><input type="radio" name="type" value="本免" required><span>本免許の練習（大阪）</span></label></fieldset>
 <p class="fm-note" id="none" hidden>今、予約できる日時がありません。お手数ですが、公式LINEでご相談ください。</p>
@@ -47,9 +49,9 @@
 <fieldset class="q" data-when="type=仮免" hidden><legend>送迎（大和八木駅）<span class="req">必須</span></legend><label class="ch"><input type="radio" name="pickup" value="希望する" required><span>希望する</span></label><label class="ch"><input type="radio" name="pickup" value="不要" required><span>不要</span></label></fieldset>
 <div class="q"><label for="note">連絡事項<span class="opt">任意</span></label>
 <textarea id="note" name="note" rows="3" maxlength="500"></textarea></div>
-<input type="hidden" name="line_token">
+<input type="hidden" name="line_token"><input type="hidden" name="known"><input type="hidden" name="other">
 <div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<div class="q agree"><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
+<div class="q agree" data-id><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
 <p class="fm-err" role="alert" hidden></p>
 <button class="fm-submit" type="submit">この日時で仮予約する</button>
 </form>
@@ -64,7 +66,7 @@
 </main>
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
-<script src="forms.js?v=8"></script>
-<script src="yoyaku.js?v=3"></script>
+<script src="forms.js?v=9"></script>
+<script src="yoyaku.js?v=4"></script>
 </body>
 </html>

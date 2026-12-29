@@ -49,8 +49,37 @@
     draws();
     if (n !== 'type') { var i = form.querySelector('[name=' + n + '][value="' + v + '"]'); if (i) i.focus({ preventScroll: true }); } // 描き直しても操作の位置を保つ
   });
-  form.addEventListener('formfail', function (e) { if (e.detail === 'taken') get(); });
+  form.addEventListener('formfail', function (e) { if (e.detail === 'taken') get(); if (e.detail === 'who') ask(false); });
   draws(); get();
+
+  // 前に予約した方は、LINEで本人を確かめて、お名前・メールアドレス・同意の入力を省く
+  var who = $('who'), wait = $('who-load');
+  function ask(name) { // name があれば入力欄を隠し、なければ出す
+    wait.hidden = true; who.hidden = !name;
+    if (name) who.querySelector('b').textContent = name;
+    form.elements.known.value = name ? '1' : '';
+    form.querySelectorAll('[data-id]').forEach(function (q) {
+      q.hidden = !!name;
+      q.querySelectorAll('input').forEach(function (i) { i.disabled = !!name; });
+    });
+  }
+  function hold() { // 確認中に入力欄が出て、すぐ消えるのを防ぐ
+    ask(false); wait.hidden = false;
+    form.querySelectorAll('[data-id]').forEach(function (q) { q.hidden = true; });
+  }
+  who.querySelector('button').addEventListener('click', function () {
+    form.elements.other.value = '1'; ask(false); form.elements.name.focus();
+  });
+  form.addEventListener('formcheck', function (e) { if (!wait.hidden) e.detail.msg = 'ご本人を確認しています。少し待ってから、もう一度押してください。'; });
+  form.addEventListener('linetoken', function (e) {
+    form.elements.line_token.value = e.detail;
+    document.querySelector('[data-by]').textContent = '公式LINE';
+    form.querySelector('[data-next]').hidden = false;
+    hold();
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 12000);
+    fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'me', live: live, line_token: e.detail }) })
+      .then(function (r) { return r.json(); }).then(function (r) { ask(r.ok && r.name); }, function () { ask(false); }).then(function () { clearTimeout(t); });
+  });
 
   // LINEの中で開いたときは、確定のお知らせを公式LINEで送れるようにする。失敗してもメールで届くので、予約は止めない
   var LIFF_ID = '2013474046-9WUcgUMY'; // LINE Developers で発行した LIFF ID（公開してよい値）
@@ -61,8 +90,7 @@
       window.liff.init({ liffId: LIFF_ID }).then(function () {
         var token = window.liff.isLoggedIn() && window.liff.getIDToken();
         if (!token) return;
-        form.elements.line_token.value = token;
-        document.querySelector('[data-by]').textContent = '公式LINE';
+        form.dispatchEvent(new CustomEvent('linetoken', { detail: token }));
       }).catch(function (e) { console.warn(e); });
     };
     document.head.appendChild(sdk);

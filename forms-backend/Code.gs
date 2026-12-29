@@ -40,6 +40,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (d.form === 'slots') return slots(d);
     if (d.form === 'booking') return booking(d);
+    if (d.form === 'me') return me(d);
     if (d.form === 'decide') return decide(d);
     var def = Object.prototype.hasOwnProperty.call(FORMS, d.form) ? FORMS[d.form] : null;
     if (!def || d.website) return reply({ ok: false });
@@ -282,14 +283,32 @@ function tellCustomer(user, email, subject, body) {
   return customerMail(email, subject, body) ? 'mail' : '';
 }
 
+// 前にこのLINEから予約した方。別の方の分（代理）を除いた、いちばん新しい予約のお名前とメールアドレスを使う
+function known(live, user) {
+  var sh = user && SpreadsheetApp.openById(SHEET_ID).getSheetByName(BOOK_SHEET + (live ? '' : 'テスト'));
+  if (!sh || sh.getLastRow() < 2) return null;
+  var r = sh.getRange(2, 1, sh.getLastRow() - 1, 13).getValues().filter(function (x) { return x[11] === user && x[12] !== '代理'; }).pop();
+  return r ? { name: String(r[2]), email: String(r[3]) } : null;
+}
+// 予約ページを開いたときに、入力を省ける方かを返す。メールアドレスは画面に出さないので返さない
+function me(d) {
+  var k = known(d.live === true, lineUser(d.line_token));
+  return reply({ ok: true, name: k ? k.name : '' });
+}
+
 function booking(d) {
   var a = d.answers || {}, live = d.live === true, hour = Number(a.start), hours = Number(a.hours);
   if (d.website) return reply({ ok: false });
-  if (!a.name || !a.email || a.privacy !== '同意' || !/^(仮免|本免)$/.test(a.type) || !/^\d{4}-\d\d-\d\d$/.test(a.date) ||
+  if ((a.known !== '1' && (!a.name || !a.email || a.privacy !== '同意')) || !/^(仮免|本免)$/.test(a.type) || !/^\d{4}-\d\d-\d\d$/.test(a.date) ||
     !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max)) return reply({ ok: false, error: 'required' });
   var id = String(d.id || '').slice(0, 60), cache = CacheService.getScriptCache(), row, sh, name = BOOK_SHEET + (live ? '' : 'テスト');
   var label = when(a.date, hour, hours), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
   var user = lineUser(a.line_token);
+  if (a.known === '1') { // お名前とメールアドレスは画面から受け取らず、記録から取る
+    var k = known(live, user);
+    if (!k) return reply({ ok: false, error: 'who' });
+    a.name = k.name; a.email = k.email;
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -310,12 +329,13 @@ function booking(d) {
     sh = ss.getSheetByName(name);
     if (!sh) {
       sh = ss.insertSheet(name, ss.getNumSheets());
-      sh.appendRow(['受付日時', '状態', 'お名前', 'メールアドレス', '教習', '練習日時', '時間数', '送迎', '連絡事項', '予約番号', 'カレンダーの予定', 'LINEの宛先']);
+      sh.appendRow(['受付日時', '状態', 'お名前', 'メールアドレス', '教習', '練習日時', '時間数', '送迎', '連絡事項', '予約番号', 'カレンダーの予定', 'LINEの宛先', '代理']);
       sh.setFrozenRows(1);
     }
+    if (!sh.getRange(1, 13, 1, 1).getValues()[0][0]) sh.getRange(1, 13).setValue('代理');
     var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, hour), jst(a.date, hour + hours));
     ev.setTag('email', mail); ev.setTag('state', '仮');
-    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId(), user]);
+    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId(), user, a.other === '1' ? '代理' : '']);
     if (id) cache.put('id:' + id, '1', 21600);
     cache.remove('slots:' + live);
   } finally { lock.releaseLock(); }
