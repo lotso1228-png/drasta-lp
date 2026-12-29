@@ -418,8 +418,9 @@ function booking(d) {
     var l = lessons(SpreadsheetApp.openById(SHEET_ID), live, a.name, a.email);
     took = '\n受講済み：' + ['仮免', '本免'].map(function (t) { return t + ' ' + l.count[t].done + (l.count[t].total ? '/' + l.count[t].total : '') + 'コマ'; }).join('、') + (l.course ? '（' + l.course + '）' : '');
   } catch (err) { console.error(err); }
-  var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + (kind === '縦列' ? '（縦列駐車・大和八木駅に集合）' : '') + '\n日時：' + label +
-    '\n送迎：' + (one(a.pickup) || 'なし') + took + '\n\n承認・お断りはこちら\n' + url;
+  var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + (kind === '縦列' ? '（縦列駐車）' : '') + '\n日時：' + label +
+    (a.type === '仮免' ? '\n送迎：' + (one(a.pickup) || 'なし') : '') + took +
+    '\n\n【集合】\n時間：' + meetTime(label) + '（開始の30分前）\n場所：' + MEET[kind === '縦列' ? '大和八木駅（縦列駐車）' : a.type === '本免' ? '光明池駅' : '大和八木駅'] + '\n\n承認・お断りはこちら\n' + url;
   var sent = false;
   try { sent = pushLine(text).indexOf('200') === 0; } catch (err) { console.error(err); }
   if (!sent) staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
