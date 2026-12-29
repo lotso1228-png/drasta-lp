@@ -16,6 +16,7 @@
     day: '1日に予約できるのは5時間までです。時間を減らすか、別の日を選んでください。',
     hon: '本免許の練習は、1日2コマ（2時間）までです。別の日を選んでください。',
     pending: '確認待ちの仮予約が5件あります。確定のお知らせが届いてから、続きをご予約ください。',
+    full: '今月の先着3名様分は、たった今終了しました。普通コースの料金は200,000円（税込）に変わります。金額をご確認のうえ、よろしければもう一度送信してください。',
     closed: '今は予約を受け付けていません。お手数ですが、LINEでご連絡ください。'
   };
 
@@ -63,6 +64,7 @@
 
   form.addEventListener('change', function (e) {
     branch();
+    if (e.target === form) return; // 料金の切り替え（terms.js）
     if (e.target.hasAttribute('data-yen')) yen(e.target);
     var q = e.target.closest('.q');
     if (q && q.classList.contains('bad')) mark(q, check(q));

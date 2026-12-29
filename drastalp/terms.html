@@ -13,13 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dorasuta-ds.com/terms">
 <meta property="og:site_name" content="ドラスタ自動車教習所">
-<meta property="og:image" content="https://dorasuta-ds.com/assets/og-image-cp.png">
+<meta property="og:image" content="https://dorasuta-ds.com/assets/og-image-cp2.png">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=16">
+<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="forms.css?v=17">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -230,9 +230,10 @@
 <fieldset class="q"><legend>お申し込みのコース<span class="req">必須</span></legend>
 <label class="ch"><input type="radio" name="course" value="普通コース" required><span>普通コース</span></label>
 <label class="ch"><input type="radio" name="course" value="経験者コース" required><span>経験者コース（運転経験がある方向け）</span></label></fieldset>
-<!-- 料金を変えるときは、下の2つの value と表示の両方を直す -->
-<fieldset class="q" data-when="course" hidden><legend>教習料金の総額（税込）<span class="req">必須</span></legend><p class="hint">コースごとの料金です。分割払いの方も総額は同じです。</p>
-<label class="ch" data-when="course=普通コース" hidden><input type="radio" name="price" value="200,000" required><span>200,000円（税込）</span></label>
+<!-- 料金を変えるときは、下の value と表示の両方を直す。先着の金額と人数は forms-backend/Code.gs の WAKU も直す。先着と4人目以降の切り替えは terms.js -->
+<fieldset class="q" data-when="course" hidden><legend>教習料金の総額（税込）<span class="req">必須</span></legend><p class="hint">コースごとの料金です。分割払いの方も総額は同じです。</p><p class="waku" id="waku" data-when="course=普通コース" role="status" hidden>毎月先着3名様の料金です（利用規約への同意が完了した順）。</p>
+<label class="ch" id="p-first" data-when="course=普通コース" hidden><input type="radio" name="price" value="180,000" required><span>180,000円（税込・毎月先着3名様）</span></label>
+<label class="ch" id="p-after" data-when="course=なし" hidden><input type="radio" name="price" value="200,000" required><span>200,000円（税込）</span></label>
 <label class="ch" data-when="course=経験者コース" hidden><input type="radio" name="price" value="130,000" required><span>130,000円（税込）</span></label></fieldset>
 <fieldset class="q"><legend>お支払い方法<span class="req">必須</span></legend>
 <label class="ch"><input type="radio" name="pay" value="一括払い" required><span>一括払い</span></label>
@@ -271,7 +272,7 @@
 </main>
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
-<script src="forms.js?v=10"></script>
-<script src="terms.js?v=4"></script>
+<script src="forms.js?v=11"></script>
+<script src="terms.js?v=5"></script>
 </body>
 </html>

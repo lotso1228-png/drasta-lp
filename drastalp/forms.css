@@ -115,3 +115,5 @@
 @keyframes fm-slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 @keyframes fm-pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.busy::before,.fm-submit:disabled::before{animation:fm-pulse 1.6s ease-in-out infinite}.busy::after{display:none}}
+.waku{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fdf0d2;color:#6b4700;font-weight:700}
+.waku[hidden]{display:none}

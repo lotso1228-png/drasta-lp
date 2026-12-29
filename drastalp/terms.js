@@ -46,6 +46,21 @@
     if (on('course') && p) p.checked = true;
     show();
   });
+  // 毎月先着3名様の枠。残りがなければ、4人目以降の料金に切り替える（最後の判定は、送信したときに保存側で行う）
+  var note = document.getElementById('waku');
+  function full() {
+    document.getElementById('p-first').dataset.when = 'course=なし';
+    document.getElementById('p-after').dataset.when = 'course=普通コース';
+    form.querySelectorAll('[name=price]').forEach(function (i) { i.checked = false; });
+    note.textContent = '今月の先着3名様分（180,000円）は終了しました。';
+    form.dispatchEvent(new Event('change'));
+  }
+  fetch('https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec', { method: 'POST', body: JSON.stringify({ form: 'waku', live: /^(www\.)?dorasuta-ds\.com$/.test(location.hostname) }) })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      if (r.ok && r.left === 0) full();
+      else if (r.ok && r.left > 0) note.textContent += '今月の残り：あと' + r.left + '名';
+    }).catch(function () {});
+  form.addEventListener('formfail', function (e) { if (e.detail === 'full') full(); });
   form.addEventListener('input', show);
   form.addEventListener('formcheck', function () {
     form.elements.plan.value = plan().map(function (x) { return x.no + '：' + x.date + ' ' + x.yen; }).join('\n');

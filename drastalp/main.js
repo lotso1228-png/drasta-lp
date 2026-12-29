@@ -173,5 +173,24 @@ document.addEventListener('click', function (e) {
   gtag('event', 'line_click', { link_location: where, page_path: location.pathname });
 });
 
+/* 毎月先着3名様の残り人数。[data-waku] に残りを出し、終了していれば [data-full] の内容に差し替える */
+(function () {
+  var left = document.querySelectorAll('[data-waku]'), full = document.querySelectorAll('[data-full]');
+  if (!window.fetch || !(left.length || full.length)) return;
+  function show(n) {
+    if (n === 0) full.forEach(function (e) { e.innerHTML = e.dataset.full; });
+    left.forEach(function (e) { e.textContent = n ? '今月の残り：あと' + n + '名' : '今月の先着3名様分は終了しました'; e.hidden = false; });
+  }
+  var KEY = 'waku', c = null;
+  try { c = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (c && Date.now() - c.t < 180000) { show(c.n); return; }
+  fetch('https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec', { method: 'POST', body: JSON.stringify({ form: 'waku', live: /^(www\.)?dorasuta-ds\.com$/.test(location.hostname) }) })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok || typeof r.left !== 'number') return;
+      show(r.left);
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), n: r.left })); } catch (e) {}
+    }).catch(function () {}); // 読めないときは残り人数を出さない
+})();
+
 /* よくある質問チャット（chatbot.js）を読み込む */
-(function(){var s=document.createElement('script');s.src='/chatbot.js?v=3';s.defer=true;document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='/chatbot.js?v=4';s.defer=true;document.body.appendChild(s);})();

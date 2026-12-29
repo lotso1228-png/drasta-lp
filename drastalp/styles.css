@@ -779,3 +779,16 @@ body:has(.sitemenu.open) .mobilebar,body:has(.sitemenu.open) .float-cta{display:
 .frow.start3{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
 @media(max-width:980px){.frow.start3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.frow.start3{grid-template-columns:1fr}}
+
+/* 毎月先着3名様 */
+.cp-bar .nw,.hero-price .hp{white-space:nowrap}
+.hero-price .hp{font-size:14px;font-weight:700;color:var(--navy);margin:0}
+.hero-price>.hp+span{white-space:nowrap}
+.hero-price .hp small{font-size:12px;font-weight:500;color:#5b6b75}
+.cp-after{margin:-4px 0 14px;color:#e6eef6;font-size:14px;font-weight:600;text-align:center}
+.cp-after b{color:#f6d58e;font-size:17px}
+.cp-left{display:table;margin:8px auto 0;padding:4px 16px;border:1px solid #f6d58e;border-radius:99px;color:#f6d58e;font-size:14px;font-weight:800}
+.cp-left[hidden]{display:none}
+.cp-bar i{font-style:normal}
+.pcard:has(.cp-price) .cp-label>span:nth-child(2){align-items:center}
+@media(max-width:600px){.cp-bar-t>.nw{display:block}.cp-bar i{display:none}}

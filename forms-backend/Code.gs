@@ -35,9 +35,29 @@ var FORMS = {
     ['pay', '支払い方法'], ['times', '支払回数'], ['plan', '支払予定'], ['zip', '郵便番号'], ['address', 'ご住所']] }
 };
 
+// 普通コースの「毎月先着」の料金と人数。利用規約に同意した順に数え、月（日本時間）が変わると戻る
+var WAKU = { max: 3, amount: 180000 };
+function isWaku(a) { return a.course === '普通コース' && Number(String(a.amount).replace(/,/g, '')) === WAKU.amount; }
+function wakuUsed(sh) {
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var ym = function (t) { return new Date(new Date(t).getTime() + 9 * 3600000).toISOString().slice(0, 7); }, now = ym(new Date());
+  var f = FORMS.terms.fields.map(function (x) { return x[0]; }), c = f.indexOf('course') + 1, m = f.indexOf('amount') + 1;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, m + 1).getValues().filter(function (r) {
+    return r[0] && !isNaN(new Date(r[0])) && ym(r[0]) === now && isWaku({ course: r[c], amount: r[m] });
+  }).length;
+}
+// サイトに出す、今月の残り人数
+function waku(d) {
+  var name = FORMS.terms.sheet + (d.live === true ? '' : 'テスト'), cache = CacheService.getScriptCache(), hit = cache.get('waku:' + name);
+  var left = hit != null ? Number(hit) : Math.max(0, WAKU.max - wakuUsed(SpreadsheetApp.openById(SHEET_ID).getSheetByName(name)));
+  if (hit == null) cache.put('waku:' + name, String(left), 60);
+  return reply({ ok: true, left: left, max: WAKU.max });
+}
+
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
+    if (d.form === 'waku') return waku(d);
     if (d.form === 'slots') return slots(d);
     if (d.form === 'booking') return booking(d);
     if (d.form === 'me') return me(d);
@@ -54,6 +74,7 @@ function doPost(e) {
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return reply({ ok: false, error: 'email' });
       if (a.course && !/^(普通コース|経験者コース)$/.test(a.course)) return reply({ ok: false, error: 'course' });
       if (a.amount && !/^[1-9][\d,]{3,8}$/.test(a.amount)) return reply({ ok: false, error: 'amount' });
+      if (String(a.amount || '').replace(/,/g, '') === String(WAKU.amount) && !isWaku(a)) return reply({ ok: false, error: 'amount' });
       if (a.pay && !/^(一括払い|分割払い)$/.test(a.pay)) return reply({ ok: false, error: 'pay' });
       if (a.pay === '分割払い' && !(a.zip && a.address && planOk(a))) return reply({ ok: false, error: 'plan' });
     }
@@ -71,14 +92,18 @@ function doPost(e) {
         sh.appendRow(['受付日時'].concat(def.fields.map(function (f) { return f[1]; })));
         sh.setFrozenRows(1);
       }
+      var first = d.form === 'terms' && isWaku(a), used = first ? wakuUsed(sh) : 0;
+      if (first && used >= WAKU.max) return reply({ ok: false, error: 'full' });
       // あとから項目を足したときに、空いている見出しだけを書き足す
       var head = sh.getRange(1, 1, 1, def.fields.length + 1), titles = head.getValues()[0], blank = false;
       def.fields.forEach(function (f, i) { if (titles[i + 1] === '') { titles[i + 1] = f[1]; blank = true; } });
       if (blank) head.setValues([titles]);
       sh.appendRow([now].concat(def.fields.map(function (f) { return clean(a[f[0]]); })));
       if (id) cache.put('id:' + id, '1', 21600);
+      if (first) { SpreadsheetApp.flush(); cache.remove('waku:' + name); } // 次の人が、この1件を数えられるようにする
     } finally { lock.releaseLock(); }
-    if (!notifyLine(name, sh.getSheetId(), a)) notify(name, sh.getSheetId(), a); // メールは、LINEで送れなかったときだけ
+    var extra = first ? '今月の先着枠：' + (used + 1) + '／' + WAKU.max + '名\n' : '';
+    if (!notifyLine(name, sh.getSheetId(), a, extra)) notify(name, sh.getSheetId(), a, extra); // メールは、LINEで送れなかったときだけ
     if (d.form === 'terms') sendCopy(a, now, cache);
     return reply({ ok: true });
   } catch (err) {
@@ -111,7 +136,7 @@ function order(a) {
 }
 
 // スタッフへのメール通知（LINEで送れなかったとき）。個人情報はお名前とLINEの表示名（規約は申込内容も）だけにして、詳しい回答はシートで見る
-function notify(sheet, gid, a) {
+function notify(sheet, gid, a, extra) {
   try {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
     MailApp.sendEmail({
@@ -119,7 +144,7 @@ function notify(sheet, gid, a) {
       subject: '【新しい回答】' + sheet + '：' + one(a.name) + ' 様',
       body: 'サイトのフォームに新しい回答が届きました。\n\n' +
         'フォーム：' + sheet + '\nお名前：' + one(a.name) + '\n' +
-        (a.line_name ? 'LINEの表示名：' + one(a.line_name) + '\n' : '') + order(a) +
+        (a.line_name ? 'LINEの表示名：' + one(a.line_name) + '\n' : '') + order(a) + (extra || '') +
         '\n回答を見る：\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid + '\n'
     });
   } catch (err) { console.error(err); }
@@ -128,12 +153,12 @@ function notify(sheet, gid, a) {
 // スタッフのLINEへの通知。プロジェクトの設定 > スクリプト プロパティ に次の2つがあるときだけ送る。戻り値は送れたかどうか
 //   LINE_TOKEN：Messaging API のチャネルアクセストークン（長期）
 //   LINE_TO   ：通知を受ける人のユーザーID（U から始まる33文字）
-function notifyLine(sheet, gid, a) {
+function notifyLine(sheet, gid, a, extra) {
   try {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
     var head = sheet.indexOf('利用規約') === 0 ? '利用規約への同意が届きました' : '事前確認の回答が届きました';
     return pushLine('【' + head + '】' + (/テスト$/.test(sheet) ? '※テスト' : '') + '\nお名前：' + one(a.name) + ' 様' +
-      (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') + '\n' + order(a) +
+      (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') + '\n' + order(a) + (extra || '') +
       '\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid).indexOf('200') === 0;
   } catch (err) { console.error(err); return false; }
 }
