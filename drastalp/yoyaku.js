@@ -27,8 +27,9 @@
     var h = days[picked('date')] || [], s = Number(picked('start'));
     draw($('q-start'), $('starts'), 'start', h.map(function (x) { return [x, x + ':00']; }));
     s = Number(picked('start'));
-    var n = s ? run(h, s) : 0, list = [];
-    for (var i = 1; i <= n; i++) list.push([i, i + '時間（〜' + (s + i) + ':00）']);
+    // 本免は1コマ2時間で、1回の予約は1コマだけ。h には2時間続けて空いている開始時刻だけが入っている
+    var two = type === '本免', n = !s ? 0 : two ? 2 : run(h, s), list = [];
+    for (var i = two ? 2 : 1; i <= n; i++) list.push([i, i + '時間（〜' + (s + i) + ':00）']);
     draw($('q-hours'), $('hours'), 'hours', list);
     none.hidden = !(data && type && !keys.length);
     btn.hidden = !data || !none.hidden;

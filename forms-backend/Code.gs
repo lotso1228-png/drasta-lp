@@ -188,10 +188,13 @@ function setup() {
 // 予約専用のカレンダーに、スタッフが受付枠を予定として入れる
 //   「受付 仮免」「受付 本免」… 予約を受ける時間帯
 //   それ以外の予定         … その時間は埋まる（同時に教習できるのは1組。LINEで受けた予約や休みも、予定を入れれば埋まる）
-//   1人で教習と送迎をするため、予約の前後1時間も受けない。名前に「休」を含む予定と終日の予定は、その時間だけ埋まる
+//   1人で教習と送迎をするため、予約の前後も空ける。仮免どうしは1時間、どちらかが本免なら移動の3時間（予定の名前に「本免」とあれば本免とみなす）
+//   名前に「休」を含む予定と終日の予定は、その時間だけ埋まる
 // 指導員の予定が別のカレンダーにあるときは、スクリプト プロパティ BOOK_BUSY にカレンダーIDを入れる（複数はカンマ区切り）。
 // 時間の決まった予定と、「休み」を含む終日の予定がある時間を受けなくなる
-var BOOK = { from: 3, to: 30, starts: [9, 10, 11, 13, 14, 15, 16, 17], gap: 1, max: 5, pending: 5 }; // 何日後から何日先まで、開始時刻（12時台はコースが休み）、予約の前後に空ける時間、1日の上限、承認待ちの上限
+var BOOK = { from: 3, to: 30, max: 5, pending: 5, // 何日後から何日先まで、1日の上限（時間）、承認待ちの上限
+  starts: { '仮免': [9, 10, 11, 13, 14, 15, 16, 17], '本免': [9, 10, 13, 14, 15, 16] }, // 開始時刻。12時台は休み
+  unit: { '仮免': 1, '本免': 2 }, gap: { '仮免': 1, '本免': 3 } }; // 1コマの時間、予約の前後に空ける時間
 var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
 var LIFF_CHANNEL = '2013474046'; // 予約ページ用のLINEログインのチャネルID（公開してよい値）
 var HOUR = 3600000, DAY = 86400000;
@@ -215,7 +218,7 @@ function openHours(cal) {
   cal.getEvents(new Date(start), new Date(end)).forEach(function (e) {
     var t = e.getTitle(), r = range(e);
     if (t.indexOf('受付') !== 0) {
-      if (!e.isAllDayEvent() && t.indexOf('休') < 0) { r.s -= BOOK.gap * HOUR; r.e += BOOK.gap * HOUR; }
+      if (!e.isAllDayEvent() && t.indexOf('休') < 0) r.gap = BOOK.gap[t.indexOf('本免') >= 0 ? '本免' : '仮免'];
       busy.push(r); return;
     }
     r.t = ['仮免', '本免'].filter(function (k) { return t.indexOf(k) >= 0; });
@@ -231,10 +234,10 @@ function openHours(cal) {
   });
   for (var d = start; d < end; d += DAY) {
     var date = ymd(d);
-    BOOK.starts.forEach(function (h) {
-      var a = d + h * HOUR, b = a + HOUR;
-      if (busy.some(function (x) { return x.s < b && x.e > a; })) return;
-      ['仮免', '本免'].forEach(function (t) {
+    ['仮免', '本免'].forEach(function (t) {
+      BOOK.starts[t].forEach(function (h) {
+        var a = d + h * HOUR, b = a + BOOK.unit[t] * HOUR;
+        if (busy.some(function (x) { var g = x.gap ? Math.max(x.gap, BOOK.gap[t]) * HOUR : 0; return x.s - g < b && x.e + g > a; })) return;
         if (open.some(function (x) { return x.t.indexOf(t) >= 0 && x.s <= a && x.e >= b; })) (out[t][date] = out[t][date] || []).push(h);
       });
     });
@@ -304,7 +307,7 @@ function booking(d) {
   var a = d.answers || {}, live = d.live === true, hour = Number(a.start), hours = Number(a.hours);
   if (d.website) return reply({ ok: false });
   if ((a.known !== '1' && (!a.name || !a.email || a.privacy !== '同意')) || !/^(仮免|本免)$/.test(a.type) || !/^\d{4}-\d\d-\d\d$/.test(a.date) ||
-    !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max)) return reply({ ok: false, error: 'required' });
+    !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max) || (a.type === '本免' && hours !== BOOK.unit['本免'])) return reply({ ok: false, error: 'required' });
   var id = String(d.id || '').slice(0, 60), cache = CacheService.getScriptCache(), row, sh, name = BOOK_SHEET + (live ? '' : 'テスト');
   var label = when(a.date, hour, hours), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
   var user = lineUser(a.line_token);
@@ -321,7 +324,7 @@ function booking(d) {
     if (!cal) return reply({ ok: false, error: 'closed' });
     if (!isMember(ss, live, a.name, a.email)) return reply({ ok: false, error: 'member' });
     var free = openHours(cal)[a.type][a.date] || [];
-    for (var h = hour; h < hour + hours; h++) if (free.indexOf(h) < 0) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
+    for (var h = hour; h < hour + hours; h += BOOK.unit[a.type]) if (free.indexOf(h) < 0) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
     var mail = String(a.email).trim().toLowerCase(), used = 0, wait = 0;
     cal.getEvents(new Date(), new Date(Date.now() + (BOOK.to + 2) * DAY)).forEach(function (e) {
       if (e.getTag('email') !== mail) return;
