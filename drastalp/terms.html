@@ -250,8 +250,11 @@
 <label class="ch"><input type="radio" name="times" value="10" required><span>10回<small data-per="10"></small></span></label>
 <label class="ch"><input type="radio" name="times" value="11" required><span>11回<small data-per="11"></small></span></label>
 <label class="ch"><input type="radio" name="times" value="12" required><span>12回<small data-per="12"></small></span></label></div></fieldset>
-<div class="q" data-when="times" hidden><label for="inst1d">1回目の支払期日<span class="req">必須</span></label><p class="hint" id="inst1d-h">今日から1か月以内で選んでください。2回目からは、毎月同じ日になります。</p>
-<input id="inst1d" name="inst1d" type="date" aria-describedby="inst1d-h" required></div>
+<fieldset class="q" data-when="times" hidden><legend>毎月の支払日<span class="req">必須</span></legend><p class="hint">1回目は、お申し込みから7日以上あとの、最初の支払日です。</p><div class="picks sm">
+<label class="ch"><input type="radio" name="payday" value="5" required><span>5日</span></label>
+<label class="ch"><input type="radio" name="payday" value="15" required><span>15日</span></label>
+<label class="ch"><input type="radio" name="payday" value="25" required><span>25日</span></label>
+<label class="ch"><input type="radio" name="payday" value="31" required><span>月末</span></label></div></fieldset>
 <section class="plan" id="plan" aria-live="polite" hidden><h2>お支払い予定</h2><ol></ol><p></p></section>
 <input type="hidden" name="plan">
 <div class="q" data-when="pay=分割払い" hidden><label for="zip">郵便番号<span class="req">必須</span></label>
@@ -275,6 +278,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=8"></script>
-<script src="terms.js?v=3"></script>
+<script src="terms.js?v=4"></script>
 </body>
 </html>
