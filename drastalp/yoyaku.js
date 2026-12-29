@@ -29,7 +29,7 @@
     s = Number(picked('start'));
     // 本免は1コマ2時間で、1回の予約は1コマだけ。h には2時間続けて空いている開始時刻だけが入っている
     var two = type === '本免', n = !s ? 0 : two ? 2 : run(h, s), list = [];
-    for (var i = two ? 2 : 1; i <= n; i++) list.push([i, i + '時間（〜' + (s + i) + ':00）']);
+    for (var i = two ? 2 : 1; i <= n; i++) list.push([i, i + '時間（' + (s + i) + ':00 終了予定）']);
     draw($('q-hours'), $('hours'), 'hours', list);
     none.hidden = !(data && type && !keys.length);
     btn.hidden = !data || !none.hidden;
