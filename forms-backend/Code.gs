@@ -314,17 +314,19 @@ function courseOf(ss, live, name, email) {
 // 受講したコマ数。カレンダーの予定から数えるので、取り消して予定を消せば数に入らない
 //   終わった予定（仮予約のままのものを除く）が受講済み、これからの予定と仮予約が予約中
 //   手で入れた予定は「仮免 山田太郎様」のように、お名前がフルネームで合うものだけを数える
-function lessons(ss, live, name, email) {
-  var out = { course: courseOf(ss, live, name, email), count: {} }, cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
+//   before（ミリ秒）を渡すと、それより前に始まる予定だけを数える
+function lessons(ss, live, name, email, before) {
+  var out = { course: courseOf(ss, live, name, email), count: {}, days: [] }, cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
   ['仮免', '本免'].forEach(function (t) { out.count[t] = { done: 0, booked: 0, total: out.course ? COURSE[out.course][t] : 0 }; });
   if (cal) cal.getEvents(new Date(now - 550 * DAY), new Date(now + (BOOK.to + 2) * DAY)).forEach(function (e) {
     var m = e.getTitle().match(/^(【(?:仮予約|確定)】)?\s*(仮免|本免)\s*(.+?)\s*様?\s*$/);
-    if (!m || norm(m[3]) !== norm(String(name).slice(0, 40)) || e.isAllDayEvent()) return;
+    if (!m || norm(m[3]) !== norm(String(name).slice(0, 40)) || e.isAllDayEvent() || (before && e.getStartTime().getTime() >= before)) return;
     var tag = e.getTag('email');
     if (tag && tag !== mail) return;
     var n = Math.max(1, Math.round((e.getEndTime() - e.getStartTime()) / HOUR)), over = e.getEndTime().getTime() <= now, wait = m[1] === '【仮予約】';
     if (over && wait) return;
     out.count[m[2]][over ? 'done' : 'booked'] += n;
+    if (m[2] === '本免') out.days.push(ymd(e.getStartTime())); // 本免は1日1回まで。予約ページでその日を選べなくする
   });
   return out;
 }
@@ -376,6 +378,8 @@ function booking(d) {
       if (ymd(e.getStartTime()) === a.date) used += (e.getEndTime() - e.getStartTime()) / HOUR;
       if (e.getTag('state') === '仮' && !e.getTag('second')) wait++; // 午前と午後の予約は1件と数える
     });
+    // 本免は1日2コマ（1回）まで。スタッフがカレンダーに手で入れた予定も数える
+    if (a.type === '本免' && lessons(ss, live, a.name, a.email).days.indexOf(a.date) >= 0) return reply({ ok: false, error: 'hon' });
     if (used + total > BOOK.max) return reply({ ok: false, error: 'day' });
     if (wait >= BOOK.pending) return reply({ ok: false, error: 'pending' });
     sh = ss.getSheetByName(name);
@@ -425,11 +429,30 @@ function customerMail(to, subject, body) {
   } catch (err) { console.error(err); return false; }
 }
 
+// 集合場所。本免の最後の2コマ（9・10コマ目）は縦列駐車の練習なので、大和八木駅に集まる
+var MEET = {
+  '大和八木駅': '大和八木駅 南口（バスロータリーがある側）',
+  '光明池駅': '光明池駅付近（〒594-0031 大阪府和泉市伏屋町3丁目6-14付近）',
+  '大和八木駅（縦列駐車）': '大和八木駅 南口（バスロータリーがある側）'
+};
+function meetPlace(ss, live, name, email, type, start) {
+  if (type === '仮免') return '大和八木駅';
+  try {
+    var c = lessons(ss, live, name, email, start).count['本免'], n = c.done + c.booked, all = COURSE['普通コース']['本免']; // 本免のコマ数はどのコースも同じ
+    if (n >= all - 2 && n < all) return '大和八木駅（縦列駐車）';
+  } catch (err) { console.error(err); }
+  return '光明池駅';
+}
+// 「…9:00〜11:00、14:00〜15:00」から、それぞれの30分前を「8:30、13:30」の形で返す
+function meetTime(label) {
+  return (String(label).match(/\d{1,2}:00(?=〜)/g) || []).map(function (h) { return (parseInt(h, 10) - 1) + ':30'; }).join('、');
+}
+
 // スタッフ用の確認ページから呼ぶ。推測できない予約番号を知っている人だけが操作できる
 function decide(d) {
   var token = String(d.token || '');
   if (!/^[0-9a-f-]{44,46}$/.test(token)) return reply({ ok: false, error: 'notfound' });
-  var lock = LockService.getScriptLock(), r, mailed = null;
+  var lock = LockService.getScriptLock(), r, mailed = null, place = '';
   lock.waitLock(20000);
   try {
     var ss = SpreadsheetApp.openById(SHEET_ID), sh, n = 0, live = true;
@@ -441,6 +464,12 @@ function decide(d) {
     });
     if (!n) return reply({ ok: false, error: 'notfound' });
     r = sh.getRange(n, 1, 1, 12).getValues()[0];
+    if (r[1] === '仮予約' && d.action !== 'お断り') {
+      var first = bookCalendar(live).getEventById(String(r[10]).split(',')[0]);
+      place = first ? meetPlace(ss, live, r[2], r[3], r[4], first.getStartTime().getTime()) : '';
+      // 本免は、スタッフが確認ページで選び直した場所を優先する
+      if (r[4] === '本免' && /^(光明池駅|大和八木駅（縦列駐車）)$/.test(d.place)) place = d.place;
+    }
     if (d.action === '確定' || d.action === 'お断り') {
       if (r[1] !== '仮予約') return reply({ ok: false, error: 'done', state: r[1] });
       var cal = bookCalendar(live), evs = String(r[10]).split(',').map(function (id) { return cal.getEventById(id); }); // 午前と午後の予約は2つ
@@ -456,11 +485,13 @@ function decide(d) {
   if (mailed) {
     var detail = '教習：' + r[4] + '\n日時：' + r[5];
     mailed = r[1] === '確定' ?
-      tellCustomer(r[11], r[3], '【ドラスタ自動車教習所】練習日が確定しました', r[2] + ' 様\n\n練習日が確定しました。\n\n' + detail + '\n送迎：' + (r[7] || 'なし') +
+      tellCustomer(r[11], r[3], '【ドラスタ自動車教習所】練習日が確定しました', r[2] + ' 様\n\n練習日が確定しました。\n\n' + detail + (r[4] === '仮免' ? '\n送迎：' + (r[7] || 'なし') : '') +
+        '\n\n【集合】\n時間：' + meetTime(r[5]) + '（開始の30分前）\n場所：' + MEET[place] +
+        (place === '大和八木駅（縦列駐車）' ? '\n※今回は縦列駐車の練習のため、大和八木駅に集合です。' : '') +
         '\n\n変更や取り消しは、予約日の3日前の23:59までに公式LINEでご連絡ください。過ぎるとキャンセル料がかかります。') :
       tellCustomer(r[11], r[3], '【ドラスタ自動車教習所】練習日のご希望について', r[2] + ' 様\n\n申し訳ありません。次の日時は、ご用意ができませんでした。\nお手数ですが、別の日時でもう一度ご予約ください。\n\n' + detail);
   }
-  return reply({ ok: true, state: r[1], mailed: mailed, name: r[2], type: r[4], when: r[5], hours: r[6], pickup: r[7], note: r[8] });
+  return reply({ ok: true, state: r[1], mailed: mailed, name: r[2], type: r[4], when: r[5], hours: r[6], pickup: r[7], note: r[8], place: place, meet: meetTime(r[5]) });
 }
 
 // 予約の準備。エディタで1回だけ実行する（カレンダー2つと「予約できる方」シートを作る。2回目以降は何もしない）

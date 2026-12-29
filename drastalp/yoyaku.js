@@ -3,7 +3,7 @@
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec'; // forms.js と同じ
   var form = document.querySelector('.fm-form'), load = document.querySelector('.fm-load'), none = document.getElementById('none');
-  var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false, count = null; // count：受講済みと予約中のコマ数（コースがわかる方だけ）
+  var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false, full = [], count = null; // count：受講済みと予約中のコマ数（コースがわかる方だけ）
   var $ = function (id) { return document.getElementById(id); };
   var live = /^(www\.)?dorasuta-ds\.com$/.test(location.hostname);
   function picked(name) { var i = form.querySelector('[name=' + name + ']:checked'); return i ? i.value : ''; }
@@ -47,6 +47,8 @@
   function run(h, s, top) { var n = 0; while (n < top && h.indexOf(s + n) >= 0) n++; return n; } // 続けて空いている時間数
   function draws() {
     var type = picked('type'), days = data && type ? data[type] : {}, keys = Object.keys(days).sort();
+    if (type === '本免') keys = keys.filter(function (d) { return full.indexOf(d) < 0; }); // full：この方の本免の予約がある日
+    $('hon').hidden = type !== '本免';
     calendar(keys);
     var h = days[picked('date')] || [], s = Number(picked('start'));
     draw($('q-start'), $('starts'), 'start', h.map(function (x) { return [x, x + ':00']; }));
@@ -121,7 +123,7 @@
   }
   function took(l) { // 受講したコマ数。コースがわからない方には、合計を出さない
     var box = $('took');
-    count = l && l.course ? l.count : null; sum();
+    count = l && l.course ? l.count : null; full = l && l.days || []; draws();
     box.textContent = ''; box.hidden = !l; $('course').textContent = l && l.course ? '（' + l.course + '）' : '';
     if (!l) return;
     var add = function (p, tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
