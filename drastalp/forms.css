@@ -74,3 +74,15 @@
 .cal-d:hover span{background:#edf6fd}
 .cal-d input:checked+span,.cal-d input:checked+span i{background:var(--navy);color:#fff}
 .cal-d input:focus-visible+span{outline:3px solid #f6c76b;outline-offset:-3px}
+/* 予約ページ：受講したコマ数 */
+#course{font-size:14px}
+#took{flex-basis:100%;min-width:0;border-top:1px solid #d5e4ee;padding-top:10px}
+.took-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:12px}
+.took-t{font-weight:700}
+.took-n{font-size:15px;white-space:nowrap}
+.took-n b{font-size:22px}
+.took-w{margin-left:auto;font-size:13px;color:#566873;white-space:nowrap}
+#took .hint{font-size:14px}
+.took-b{flex-basis:100%;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3eaef}
+.took-b i{background:#9cc3e2}
+.took-b .on{background:var(--navy)}

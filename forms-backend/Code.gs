@@ -297,10 +297,45 @@ function known(live, user) {
   var r = sh.getRange(2, 1, sh.getLastRow() - 1, 13).getValues().filter(function (x) { return x[11] === user && x[12] !== '代理'; }).pop();
   return r ? { name: String(r[2]), email: String(r[3]) } : null;
 }
+var COURSE = { '普通コース': { '仮免': 15, '本免': 10 }, '経験者コース': { '仮免': 5, '本免': 10 } }; // コースのコマ数（1時間で1コマ）
+function norm(v) { return String(v).normalize('NFKC').replace(/^'|\s/g, '').toLowerCase(); }
+// 申込コース。いちばん新しい同意の記録か、「予約できる方」シートのメモ（「普通コース」「経験者コース」）から取る。わからなければ空
+function courseOf(ss, live, name, email) {
+  var found = '';
+  [[MEMBER_SHEET, 1, 3], [FORMS.terms.sheet + (live ? '' : 'テスト'), 2, 6]].forEach(function (s) { // [シート, お名前の列, 読む列数（最後がコース）]
+    var sh = ss.getSheetByName(s[0]);
+    if (!sh || sh.getLastRow() < 2) return;
+    sh.getRange(2, s[1], sh.getLastRow() - 1, s[2]).getValues().forEach(function (r) {
+      if (norm(r[0]) !== norm(name) || norm(r[1]) !== norm(email)) return;
+      Object.keys(COURSE).forEach(function (c) { if (String(r[s[2] - 1]).indexOf(c) >= 0) found = c; });
+    });
+  });
+  return found;
+}
+// 受講したコマ数。カレンダーの予定から数えるので、取り消して予定を消せば数に入らない
+//   終わった予定（仮予約のままのものを除く）が受講済み、これからの予定と仮予約が予約中
+//   手で入れた予定は「仮免 山田太郎様」のように、お名前がフルネームで合うものだけを数える
+function lessons(ss, live, name, email) {
+  var out = { course: courseOf(ss, live, name, email), count: {} }, cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
+  ['仮免', '本免'].forEach(function (t) { out.count[t] = { done: 0, booked: 0, total: out.course ? COURSE[out.course][t] : 0 }; });
+  if (cal) cal.getEvents(new Date(now - 550 * DAY), new Date(now + (BOOK.to + 2) * DAY)).forEach(function (e) {
+    var m = e.getTitle().match(/^(【(?:仮予約|確定)】)?\s*(仮免|本免)\s*(.+?)\s*様?\s*$/);
+    if (!m || norm(m[3]) !== norm(String(name).slice(0, 40)) || e.isAllDayEvent()) return;
+    var tag = e.getTag('email');
+    if (tag && tag !== mail) return;
+    var n = Math.max(1, Math.round((e.getEndTime() - e.getStartTime()) / HOUR)), over = e.getEndTime().getTime() <= now, wait = m[1] === '【仮予約】';
+    if (over && wait) return;
+    out.count[m[2]][over ? 'done' : 'booked'] += n;
+  });
+  return out;
+}
 // 予約ページを開いたときに、入力を省ける方かを返す。メールアドレスは画面に出さないので返さない
 function me(d) {
   var k = known(d.live === true, lineUser(d.line_token));
-  return reply({ ok: true, name: k ? k.name : '' });
+  if (!k) return reply({ ok: true, name: '' });
+  var r = { ok: true, name: k.name };
+  try { r.lessons = lessons(SpreadsheetApp.openById(SHEET_ID), d.live === true, k.name, k.email); } catch (err) { console.error(err); } // 数えられなくても予約は止めない
+  return reply(r);
 }
 
 function booking(d) {
@@ -348,8 +383,13 @@ function booking(d) {
   } finally { lock.releaseLock(); }
   var one = function (v) { return String(v || '').replace(/[\r\n]/g, ' ').slice(0, 100); };
   var url = (live ? SITE + 'yoyaku-kakunin' : 'http://localhost:5173/yoyaku-kakunin.html') + '#' + token;
+  var took = '';
+  try {
+    var l = lessons(SpreadsheetApp.openById(SHEET_ID), live, a.name, a.email);
+    took = '\n受講済み：' + ['仮免', '本免'].map(function (t) { return t + ' ' + l.count[t].done + (l.count[t].total ? '/' + l.count[t].total : '') + 'コマ'; }).join('、') + (l.course ? '（' + l.course + '）' : '');
+  } catch (err) { console.error(err); }
   var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + '\n日時：' + label +
-    '\n送迎：' + (one(a.pickup) || 'なし') + '\n\n承認・お断りはこちら\n' + url;
+    '\n送迎：' + (one(a.pickup) || 'なし') + took + '\n\n承認・お断りはこちら\n' + url;
   try { pushLine(text); } catch (err) { console.error(err); }
   staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
   // LINEで知らせる方には画面で伝わるため、無料の配信数を使わない

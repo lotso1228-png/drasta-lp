@@ -88,6 +88,24 @@
       q.querySelectorAll('input').forEach(function (i) { i.disabled = !!name; });
     });
   }
+  function took(l) { // 受講したコマ数。コースがわからない方には、合計を出さない
+    var box = $('took');
+    box.textContent = ''; box.hidden = !l; $('course').textContent = l && l.course ? '（' + l.course + '）' : '';
+    if (!l) return;
+    var add = function (p, tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
+    ['仮免', '本免'].forEach(function (t) {
+      var c = l.count[t], row = add(box, 'div', 'took-r');
+      add(row, 'span', 'took-t', t + '許');
+      var n = add(row, 'span', 'took-n', '受講済み '); add(n, 'b', '', String(c.done)); n.appendChild(document.createTextNode((c.total ? '／' + c.total : '') + 'コマ'));
+      add(row, 'span', 'took-w', c.booked ? '予約中 ' + c.booked + 'コマ' : '');
+      if (c.total) {
+        var bar = add(row, 'span', 'took-b'), w = function (v) { return Math.min(100, v / c.total * 100) + '%'; };
+        bar.setAttribute('aria-hidden', 'true');
+        add(bar, 'i', 'on').style.width = w(c.done); add(bar, 'i', '').style.width = w(Math.min(c.booked, Math.max(0, c.total - c.done)));
+      }
+    });
+    add(box, 'p', 'hint', '1時間を1コマと数えます。本免許の練習は、1回2時間で2コマです。');
+  }
   function hold() { // 確認中に入力欄が出て、すぐ消えるのを防ぐ
     ask(false); wait.hidden = false;
     form.querySelectorAll('[data-id]').forEach(function (q) { q.hidden = true; });
@@ -100,7 +118,7 @@
     hold();
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 12000);
     fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'me', live: live, line_token: e.detail }) })
-      .then(function (r) { return r.json(); }).then(function (r) { ask(r.ok && r.name); }, function () { ask(false); }).then(function () { clearTimeout(t); });
+      .then(function (r) { return r.json(); }).then(function (r) { ask(r.ok && r.name); took(r.ok && r.name && r.lessons); }, function () { ask(false); }).then(function () { clearTimeout(t); });
   });
 
   // LINEの中で開いたときは、確定のお知らせを公式LINEで送れるようにする。失敗してもメールで届くので、予約は止めない
