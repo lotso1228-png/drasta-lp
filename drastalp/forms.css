@@ -41,7 +41,7 @@
 .bk{display:grid;grid-template-columns:6em 1fr;margin:0 0 18px;padding:8px 18px;border-radius:14px;background:#fff}
 .bk dt,.bk dd{margin:0;padding:10px 0;border-bottom:1px solid #e6edf2;line-height:1.6;overflow-wrap:anywhere}.bk dt{font-weight:700}
 .fm-sub2{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid #8fa6b5;border-radius:999px;background:#fff;color:#22323d;font:700 16px/1.5 'Noto Sans JP',sans-serif;cursor:pointer}
-#hours{grid-template-columns:1fr}
+:is(#hours,#hours2){grid-template-columns:1fr}
 .q legend:has(+.picks){padding-bottom:8px}
 /* 分割の予定 */
 .picks.sm{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
