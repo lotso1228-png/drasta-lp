@@ -4,7 +4,7 @@
  * 本番以外のページから送られた回答は、シート名の末尾に「テスト」が付いた別シートに入る。
  */
 var SHEET_ID = '1f-N4zducLxBCfcGLGeEhyQ48DpubtXMIEz78JHTCWK0';
-var NOTIFY_TO = 'drastads@gmail.com'; // 新しい回答の通知先
+var NOTIFY_TO = 'drastads@gmail.com'; // LINEで通知できなかったときの通知先
 var TERMS_VERSION = '2026年12月29日改定（第3版）';
 // 前の版のページからの同意も受け付け、控えには同意した版の文面を載せる
 //   第2版 → 第3版：第6条第2項の主語（当校 → お客様）／初版 → 第2版：第10条に予約フォームを追加
@@ -77,8 +77,7 @@ function doPost(e) {
       sh.appendRow([now].concat(def.fields.map(function (f) { return clean(a[f[0]]); })));
       if (id) cache.put('id:' + id, '1', 21600);
     } finally { lock.releaseLock(); }
-    notify(name, sh.getSheetId(), a);
-    notifyLine(name, sh.getSheetId(), a);
+    if (!notifyLine(name, sh.getSheetId(), a)) notify(name, sh.getSheetId(), a); // メールは、LINEで送れなかったときだけ
     if (d.form === 'terms') sendCopy(a, now, cache);
     return reply({ ok: true });
   } catch (err) {
@@ -110,7 +109,7 @@ function order(a) {
     (a.pay ? 'お支払い方法：' + a.pay + (a.pay === '分割払い' ? '（' + a.times + '回）\n' + a.plan : '') + '\n' : '') : '';
 }
 
-// スタッフへの通知。個人情報はお名前とLINEの表示名（規約は申込内容も）だけにして、詳しい回答はシートで見る
+// スタッフへのメール通知（LINEで送れなかったとき）。個人情報はお名前とLINEの表示名（規約は申込内容も）だけにして、詳しい回答はシートで見る
 function notify(sheet, gid, a) {
   try {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
@@ -125,17 +124,17 @@ function notify(sheet, gid, a) {
   } catch (err) { console.error(err); }
 }
 
-// スタッフのLINEへの通知。プロジェクトの設定 > スクリプト プロパティ に次の2つがあるときだけ送る
+// スタッフのLINEへの通知。プロジェクトの設定 > スクリプト プロパティ に次の2つがあるときだけ送る。戻り値は送れたかどうか
 //   LINE_TOKEN：Messaging API のチャネルアクセストークン（長期）
 //   LINE_TO   ：通知を受ける人のユーザーID（U から始まる33文字）
 function notifyLine(sheet, gid, a) {
   try {
     var one = function (v) { return String(v).replace(/[\r\n]/g, ' ').slice(0, 100); };
     var head = sheet.indexOf('利用規約') === 0 ? '利用規約への同意が届きました' : '事前確認の回答が届きました';
-    pushLine('【' + head + '】' + (/テスト$/.test(sheet) ? '※テスト' : '') + '\nお名前：' + one(a.name) + ' 様' +
+    return pushLine('【' + head + '】' + (/テスト$/.test(sheet) ? '※テスト' : '') + '\nお名前：' + one(a.name) + ' 様' +
       (a.line_name ? '\nLINEの表示名：' + one(a.line_name) : '') + '\n' + order(a) +
-      '\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid);
-  } catch (err) { console.error(err); }
+      '\n回答を見る\nhttps://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + gid).indexOf('200') === 0;
+  } catch (err) { console.error(err); return false; }
 }
 
 function pushLine(text, user) { // user がなければスタッフに送る
@@ -406,8 +405,9 @@ function booking(d) {
   } catch (err) { console.error(err); }
   var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + '\n日時：' + label +
     '\n送迎：' + (one(a.pickup) || 'なし') + took + '\n\n承認・お断りはこちら\n' + url;
-  try { pushLine(text); } catch (err) { console.error(err); }
-  staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
+  var sent = false;
+  try { sent = pushLine(text).indexOf('200') === 0; } catch (err) { console.error(err); }
+  if (!sent) staffMail('【仮予約】' + one(a.name) + ' 様 ' + label, text);
   // LINEで知らせる方には画面で伝わるため、無料の配信数を使わない
   if (!user) customerMail(a.email, '【ドラスタ自動車教習所】練習日の仮予約を受け付けました',
     one(a.name) + ' 様\n\n練習日の仮予約を受け付けました。まだ確定ではありません。\n確認のうえ、確定したらメールでお知らせします。\n\n教習：' + a.type + '\n日時：' + label);
