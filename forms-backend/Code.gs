@@ -192,8 +192,10 @@ function setup() {
 // 指導員の予定が別のカレンダーにあるときは、スクリプト プロパティ BOOK_BUSY にカレンダーIDを入れる（複数はカンマ区切り）。
 // 時間の決まった予定と、「休み」を含む終日の予定がある時間を受けなくなる
 var BOOK = { from: 3, to: 30, max: 5, pending: 5, // 何日後から何日先まで、1日の上限（時間）、承認待ちの上限
-  starts: { '仮免': [9, 10, 11, 13, 14, 15, 16, 17], '本免': [9, 10, 13, 14, 15, 16] }, // 開始時刻。12時台は休み
-  unit: { '仮免': 1, '本免': 2 }, gap: { '仮免': 1, '本免': 3 } }; // 1コマの時間、予約の前後に空ける時間
+  starts: { '仮免': [9, 10, 11, 13, 14, 15, 16, 17], '本免': [9, 10, 13, 14, 15, 16], '縦列': [9, 10, 13, 14, 15, 16] }, // 開始時刻。12時台は休み
+  unit: { '仮免': 1, '本免': 2, '縦列': 2 }, gap: { '仮免': 1, '本免': 3, '縦列': 1 } }; // 1回の最小の時間、予約の前後に空ける時間
+// 縦列：本免の最後の2コマ（縦列駐車）。奈良で行うので、空ける時間は仮免と同じ。予定の名前に「縦列」と入れて見分ける
+function gapOf(title) { return BOOK.gap[title.indexOf('縦列') >= 0 ? '縦列' : title.indexOf('本免') >= 0 ? '本免' : '仮免']; }
 var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
 var LIFF_CHANNEL = '2013474046'; // 予約ページ用のLINEログインのチャネルID（公開してよい値）
 var HOUR = 3600000, DAY = 86400000;
@@ -209,15 +211,15 @@ function bookCalendar(live) {
   return id ? CalendarApp.getCalendarById(id) : null;
 }
 
-// 予約できる時間を { 仮免: {日付: [9,10,…]}, 本免: {…} } で返す。お客様の情報は含めない
+// 予約できる時間を { 仮免: {日付: [9,10,…]}, 本免: {…}, 縦列: {…} } で返す。お客様の情報は含めない
 function openHours(cal) {
-  var first = ymd(Date.now() + BOOK.from * DAY), out = { '仮免': {}, '本免': {} };
+  var first = ymd(Date.now() + BOOK.from * DAY), out = { '仮免': {}, '本免': {}, '縦列': {} };
   var start = jst(first).getTime(), end = start + (BOOK.to - BOOK.from + 1) * DAY;
   var range = function (e) { return { s: e.getStartTime().getTime(), e: e.getEndTime().getTime() }; }, open = [], busy = [];
   cal.getEvents(new Date(start), new Date(end)).forEach(function (e) {
     var t = e.getTitle(), r = range(e);
     if (t.indexOf('受付') !== 0) {
-      if (!e.isAllDayEvent() && t.indexOf('休') < 0) r.gap = BOOK.gap[t.indexOf('本免') >= 0 ? '本免' : '仮免'];
+      if (!e.isAllDayEvent() && t.indexOf('休') < 0) r.gap = gapOf(t);
       busy.push(r); return;
     }
     r.t = ['仮免', '本免'].filter(function (k) { return t.indexOf(k) >= 0; });
@@ -233,11 +235,11 @@ function openHours(cal) {
   });
   for (var d = start; d < end; d += DAY) {
     var date = ymd(d);
-    ['仮免', '本免'].forEach(function (t) {
+    ['仮免', '本免', '縦列'].forEach(function (t) {
       BOOK.starts[t].forEach(function (h) {
         var a = d + h * HOUR, b = a + BOOK.unit[t] * HOUR;
         if (busy.some(function (x) { var g = x.gap ? Math.max(x.gap, BOOK.gap[t]) * HOUR : 0; return x.s - g < b && x.e + g > a; })) return;
-        if (open.some(function (x) { return x.t.indexOf(t) >= 0 && x.s <= a && x.e >= b; })) (out[t][date] = out[t][date] || []).push(h);
+        if (open.some(function (x) { return x.t.indexOf(t === '縦列' ? '本免' : t) >= 0 && x.s <= a && x.e >= b; })) (out[t][date] = out[t][date] || []).push(h);
       });
     });
   }
@@ -316,18 +318,26 @@ function courseOf(ss, live, name, email) {
 //   手で入れた予定は「仮免 山田太郎様」のように、お名前がフルネームで合うものだけを数える
 //   before（ミリ秒）を渡すと、それより前に始まる予定だけを数える
 function lessons(ss, live, name, email, before) {
-  var out = { course: courseOf(ss, live, name, email), count: {}, days: [] }, cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
+  var out = { course: courseOf(ss, live, name, email), count: {}, days: [], park: null }, hon = [], cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
   ['仮免', '本免'].forEach(function (t) { out.count[t] = { done: 0, booked: 0, total: out.course ? COURSE[out.course][t] : 0 }; });
   if (cal) cal.getEvents(new Date(now - 550 * DAY), new Date(now + (BOOK.to + 2) * DAY)).forEach(function (e) {
-    var m = e.getTitle().match(/^(【(?:仮予約|確定)】)?\s*(仮免|本免)\s*(.+?)\s*様?\s*$/);
+    var m = e.getTitle().match(/^(【(?:仮予約|確定)】)?\s*(仮免|本免)(?:（縦列駐車）)?\s*(.+?)\s*様?\s*$/);
     if (!m || norm(m[3]) !== norm(String(name).slice(0, 40)) || e.isAllDayEvent() || (before && e.getStartTime().getTime() >= before)) return;
     var tag = e.getTag('email');
     if (tag && tag !== mail) return;
     var n = Math.max(1, Math.round((e.getEndTime() - e.getStartTime()) / HOUR)), over = e.getEndTime().getTime() <= now, wait = m[1] === '【仮予約】';
     if (over && wait) return;
     out.count[m[2]][over ? 'done' : 'booked'] += n;
-    if (m[2] === '本免') out.days.push(ymd(e.getStartTime())); // 本免は1日1回まで。予約ページでその日を選べなくする
+    if (m[2] === '本免') hon.push([e.getStartTime().getTime(), n]); // 本免は1日1回まで。予約ページでその日を選べなくする
   });
+  // park：この間の日に本免を取ると最後の2コマ（縦列駐車）になる、という範囲。両端の日は含まない
+  var sum = 0, from = '', to = '', all = COURSE['普通コース']['本免'];
+  hon.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (h) {
+    var day = ymd(h[0]); sum += h[1]; out.days.push(day);
+    if (!from && sum >= all - 2) from = day;
+    if (!to && sum >= all) to = day;
+  });
+  if (from) out.park = [from, to];
   return out;
 }
 // 予約ページを開いたときに、入力を省ける方かを返す。メールアドレスは画面に出さないので返さない
@@ -367,9 +377,10 @@ function booking(d) {
     var cal = bookCalendar(live), ss = SpreadsheetApp.openById(SHEET_ID);
     if (!cal) return reply({ ok: false, error: 'closed' });
     if (!isMember(ss, live, a.name, a.email)) return reply({ ok: false, error: 'member' });
-    var free = openHours(cal)[a.type][a.date] || [];
+    var kind = a.type === '本免' && meetPlace(ss, live, a.name, a.email, a.type, jst(a.date, hour).getTime()) !== '光明池駅' ? '縦列' : a.type;
+    var free = openHours(cal)[kind][a.date] || [];
     if (parts.some(function (p) {
-      for (var h = p[0]; h < p[0] + p[1]; h += BOOK.unit[a.type]) if (free.indexOf(h) < 0) return true;
+      for (var h = p[0]; h < p[0] + p[1]; h += BOOK.unit[kind]) if (free.indexOf(h) < 0) return true;
       return false;
     })) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
     var mail = String(a.email).trim().toLowerCase(), used = 0, wait = 0;
@@ -392,7 +403,7 @@ function booking(d) {
     var evs = [];
     try {
       parts.forEach(function (p, i) {
-        var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, p[0]), jst(a.date, p[0] + p[1]));
+        var ev = cal.createEvent('【仮予約】' + a.type + (kind === '縦列' ? '（縦列駐車）' : '') + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, p[0]), jst(a.date, p[0] + p[1]));
         evs.push(ev); ev.setTag('email', mail); ev.setTag('state', '仮'); if (i) ev.setTag('second', '1');
       });
     } catch (err) { evs.forEach(function (ev) { ev.deleteEvent(); }); throw err; } // 片方だけ残さない
@@ -407,7 +418,7 @@ function booking(d) {
     var l = lessons(SpreadsheetApp.openById(SHEET_ID), live, a.name, a.email);
     took = '\n受講済み：' + ['仮免', '本免'].map(function (t) { return t + ' ' + l.count[t].done + (l.count[t].total ? '/' + l.count[t].total : '') + 'コマ'; }).join('、') + (l.course ? '（' + l.course + '）' : '');
   } catch (err) { console.error(err); }
-  var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + '\n日時：' + label +
+  var text = '【練習日の仮予約が入りました】' + (live ? '' : '※テスト') + '\nお名前：' + one(a.name) + ' 様\n教習：' + a.type + (kind === '縦列' ? '（縦列駐車・大和八木駅に集合）' : '') + '\n日時：' + label +
     '\n送迎：' + (one(a.pickup) || 'なし') + took + '\n\n承認・お断りはこちら\n' + url;
   var sent = false;
   try { sent = pushLine(text).indexOf('200') === 0; } catch (err) { console.error(err); }
@@ -448,6 +459,15 @@ function meetTime(label) {
   return (String(label).match(/\d{1,2}:00(?=〜)/g) || []).map(function (h) { return (parseInt(h, 10) - 1) + ':30'; }).join('、');
 }
 
+// 前後3時間（本免の移動時間）に、ほかの教習が入っているか
+function near(cal, ev) {
+  var g = BOOK.gap['本免'] * HOUR, s = ev.getStartTime().getTime() - g, e = ev.getEndTime().getTime() + g;
+  return cal.getEvents(new Date(s), new Date(e)).some(function (x) {
+    var t = x.getTitle();
+    return x.getId() !== ev.getId() && t.indexOf('受付') !== 0 && t.indexOf('休') < 0 && !x.isAllDayEvent();
+  });
+}
+
 // スタッフ用の確認ページから呼ぶ。推測できない予約番号を知っている人だけが操作できる
 function decide(d) {
   var token = String(d.token || '');
@@ -475,7 +495,10 @@ function decide(d) {
       var cal = bookCalendar(live), evs = String(r[10]).split(',').map(function (id) { return cal.getEventById(id); }); // 午前と午後の予約は2つ
       if (d.action === '確定') {
         if (evs.some(function (ev) { return !ev; })) return reply({ ok: false, error: 'noevent' });
-        evs.forEach(function (ev) { ev.setTitle(ev.getTitle().replace('【仮予約】', '【確定】')); ev.setTag('state', '確定'); });
+        var mark = place === '大和八木駅（縦列駐車）' ? '（縦列駐車）' : '';
+        // 縦列駐車（1時間空き）で受けた予約を光明池にするときは、前後3時間が空いているかを確かめ直す
+        if (r[4] === '本免' && !mark && evs[0].getTitle().indexOf('縦列') >= 0 && near(cal, evs[0])) return reply({ ok: false, error: 'gap' });
+        evs.forEach(function (ev) { ev.setTitle(ev.getTitle().replace('【仮予約】', '【確定】').replace(/本免(（縦列駐車）)?/, '本免' + mark)); ev.setTag('state', '確定'); });
       } else evs.forEach(function (ev) { if (ev) ev.deleteEvent(); });
       sh.getRange(n, 2).setValue(d.action);
       r[1] = d.action; mailed = true;
