@@ -4,7 +4,7 @@
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec'; // forms.js と同じ
   var token = location.hash.slice(1), load = document.querySelector('.fm-load'), err = document.querySelector('.fm-err');
   var box = document.getElementById('box'), btns = document.getElementById('btns'), dl = box.querySelector('dl');
-  var WHY = { gap: '前後3時間以内にほかの教習が入っているため、光明池駅では確定できませんでした。大和八木駅を選ぶか、お断りしてお客様と日時を調整してください。', notfound: 'この予約は見つかりませんでした。通知のリンクから開き直してください。', noevent: 'カレンダーの予定が消えているため、確定できませんでした。「お断りする」を押すか、カレンダーを確認してください。' };
+  var WHY = { gap: '前後3時間以内にほかの教習が入っているため、光明池免許センターでは確定できませんでした。大和八木駅を選ぶか、お断りしてお客様と日時を調整してください。', notfound: 'この予約は見つかりませんでした。通知のリンクから開き直してください。', noevent: 'カレンダーの予定が消えているため、確定できませんでした。「お断りする」を押すか、カレンダーを確認してください。' };
   var pick = document.getElementById('pick');
   function show(r) {
     // 本免は集合場所を選び直せる。仮免は大和八木駅だけ
