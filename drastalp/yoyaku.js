@@ -3,7 +3,7 @@
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkqsPghbpdQfzUCwc3nhie9nRnCqLme9gCXo8ovwUbFZ6NxvVacHdCe2qJX0LT2ytCrg/exec'; // forms.js と同じ
   var form = document.querySelector('.fm-form'), load = document.querySelector('.fm-load'), none = document.getElementById('none');
-  var btn = form.querySelector('.fm-submit'), data = null, max = 5;
+  var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false;
   var $ = function (id) { return document.getElementById(id); };
   var live = /^(www\.)?dorasuta-ds\.com$/.test(location.hostname);
   function picked(name) { var i = form.querySelector('[name=' + name + ']:checked'); return i ? i.value : ''; }
@@ -12,7 +12,7 @@
     box.textContent = '';
     list.forEach(function (o) {
       var l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
-      l.className = 'ch'; i.type = 'radio'; i.name = name; i.value = o[0]; i.required = true; i.checked = String(o[0]) === old; s.textContent = o[1];
+      l.className = 'ch'; i.type = 'radio'; i.name = name; i.value = o[0]; i.required = name !== 'start2'; i.checked = String(o[0]) === old; s.textContent = o[1];
       l.appendChild(i); l.appendChild(s); box.appendChild(l);
     });
     q.hidden = !list.length;
@@ -44,7 +44,7 @@
     });
     $('q-date').hidden = !keys.length;
   }
-  function run(h, s) { var n = 0; while (n < max && h.indexOf(s + n) >= 0) n++; return n; } // 続けて空いている時間数
+  function run(h, s, top) { var n = 0; while (n < top && h.indexOf(s + n) >= 0) n++; return n; } // 続けて空いている時間数
   function draws() {
     var type = picked('type'), days = data && type ? data[type] : {}, keys = Object.keys(days).sort();
     calendar(keys);
@@ -52,9 +52,16 @@
     draw($('q-start'), $('starts'), 'start', h.map(function (x) { return [x, x + ':00']; }));
     s = Number(picked('start'));
     // 本免は1コマ2時間で、1回の予約は1コマだけ。h には2時間続けて空いている開始時刻だけが入っている
-    var two = type === '本免', n = !s ? 0 : two ? 2 : run(h, s), list = [];
+    var two = type === '本免', n = !s ? 0 : two ? 2 : run(h, s, max), list = [];
     for (var i = two ? 2 : 1; i <= n; i++) list.push([i, i + '時間（' + (s + i) + ':00 終了予定）']);
     draw($('q-hours'), $('hours'), 'hours', list);
+    // 仮免は、同じ日のもう片方（午前か午後）もまとめて予約できる。1日の上限の残りの時間まで
+    var left = max - Number(picked('hours')), am = s < 12, more = two2 && !two && s && picked('hours') && left > 0 ? h.filter(function (x) { return (x < 12) !== am; }) : [];
+    $('second').textContent = am ? '午後も予約しますか？' : '午前も予約しますか？';
+    draw($('q-start2'), $('starts2'), 'start2', more.length ? [['', '予約しない']].concat(more.map(function (x) { return [x, x + ':00から']; })) : []);
+    var s2 = Number(picked('start2')), list2 = [];
+    for (var j = 1; s2 && j <= run(h, s2, left); j++) list2.push([j, j + '時間（' + (s2 + j) + ':00 終了予定）']);
+    draw($('q-hours2'), $('hours2'), 'hours2', list2);
     none.hidden = !(data && type && !keys.length);
     btn.hidden = !data || !none.hidden;
   }
@@ -63,13 +70,13 @@
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 30000);
     return fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'slots', live: live }) }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      data = r.slots; max = r.max; load.hidden = true; draws();
+      data = r.slots; max = r.max; two2 = r.two === true; load.hidden = true; draws();
     }).catch(function () {
       load.textContent = '空いている日時を読み込めませんでした。時間をおいてもう一度開くか、公式LINEでご連絡ください。';
     }).then(function () { clearTimeout(t); });
   }
   form.addEventListener('change', function (e) {
-    if (!/^(type|date|start)$/.test(e.target.name)) return;
+    if (!/^(type|date|start|hours|start2)$/.test(e.target.name)) return;
     var n = e.target.name, v = e.target.value;
     draws();
     if (n !== 'type') { var i = form.querySelector('[name=' + n + '][value="' + v + '"]'); if (i) i.focus({ preventScroll: true }); } // 描き直しても操作の位置を保つ

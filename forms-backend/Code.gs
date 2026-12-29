@@ -250,7 +250,7 @@ function slots(d) {
   if (hit) return reply(JSON.parse(hit));
   var cal = bookCalendar(live);
   if (!cal) return reply({ ok: false, error: 'closed' });
-  var r = { ok: true, max: BOOK.max, slots: openHours(cal) };
+  var r = { ok: true, max: BOOK.max, two: true, slots: openHours(cal) }; // two：午前と午後をまとめて受けられる
   cache.put(key, JSON.stringify(r), 60);
   return reply(r);
 }
@@ -343,8 +343,16 @@ function booking(d) {
   if (d.website) return reply({ ok: false });
   if ((a.known !== '1' && (!a.name || !a.email || a.privacy !== '同意')) || !/^(仮免|本免)$/.test(a.type) || !/^\d{4}-\d\d-\d\d$/.test(a.date) ||
     !(hour % 1 === 0 && hours % 1 === 0 && hours >= 1 && hours <= BOOK.max) || (a.type === '本免' && hours !== BOOK.unit['本免'])) return reply({ ok: false, error: 'required' });
+  // 仮免は、同じ日の午前と午後を1回で予約できる。parts は [開始時刻, 時間数] を早い順に並べたもの
+  var parts = [[hour, hours]], total = hours;
+  if (a.start2) {
+    var h2 = Number(a.start2), n2 = Number(a.hours2);
+    parts.push([h2, n2]); parts.sort(function (x, y) { return x[0] - y[0]; }); total += n2;
+    if (a.type !== '仮免' || !(h2 % 1 === 0 && n2 % 1 === 0 && n2 >= 1) || !(parts[0][0] < 12 && parts[1][0] > 12)) return reply({ ok: false, error: 'required' });
+    if (total > BOOK.max) return reply({ ok: false, error: 'day' });
+  }
   var id = String(d.id || '').slice(0, 60), cache = CacheService.getScriptCache(), row, sh, name = BOOK_SHEET + (live ? '' : 'テスト');
-  var label = when(a.date, hour, hours), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
+  var label = when(a.date, parts[0][0], parts[0][1]) + (parts[1] ? '、' + parts[1][0] + ':00〜' + (parts[1][0] + parts[1][1]) + ':00' : ''), token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
   var user = lineUser(a.line_token);
   if (a.known === '1') { // お名前とメールアドレスは画面から受け取らず、記録から取る
     var k = known(live, user);
@@ -359,14 +367,17 @@ function booking(d) {
     if (!cal) return reply({ ok: false, error: 'closed' });
     if (!isMember(ss, live, a.name, a.email)) return reply({ ok: false, error: 'member' });
     var free = openHours(cal)[a.type][a.date] || [];
-    for (var h = hour; h < hour + hours; h += BOOK.unit[a.type]) if (free.indexOf(h) < 0) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
+    if (parts.some(function (p) {
+      for (var h = p[0]; h < p[0] + p[1]; h += BOOK.unit[a.type]) if (free.indexOf(h) < 0) return true;
+      return false;
+    })) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
     var mail = String(a.email).trim().toLowerCase(), used = 0, wait = 0;
     cal.getEvents(new Date(), new Date(Date.now() + (BOOK.to + 2) * DAY)).forEach(function (e) {
       if (e.getTag('email') !== mail) return;
       if (ymd(e.getStartTime()) === a.date) used += (e.getEndTime() - e.getStartTime()) / HOUR;
-      if (e.getTag('state') === '仮') wait++;
+      if (e.getTag('state') === '仮' && !e.getTag('second')) wait++; // 午前と午後の予約は1件と数える
     });
-    if (used + hours > BOOK.max) return reply({ ok: false, error: 'day' });
+    if (used + total > BOOK.max) return reply({ ok: false, error: 'day' });
     if (wait >= BOOK.pending) return reply({ ok: false, error: 'pending' });
     sh = ss.getSheetByName(name);
     if (!sh) {
@@ -375,9 +386,14 @@ function booking(d) {
       sh.setFrozenRows(1);
     }
     if (!sh.getRange(1, 13, 1, 1).getValues()[0][0]) sh.getRange(1, 13).setValue('代理');
-    var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, hour), jst(a.date, hour + hours));
-    ev.setTag('email', mail); ev.setTag('state', '仮');
-    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, hours, clean(a.pickup), clean(a.note), token, ev.getId(), user, a.other === '1' ? '代理' : '']);
+    var evs = [];
+    try {
+      parts.forEach(function (p, i) {
+        var ev = cal.createEvent('【仮予約】' + a.type + ' ' + String(a.name).slice(0, 40) + '様', jst(a.date, p[0]), jst(a.date, p[0] + p[1]));
+        evs.push(ev); ev.setTag('email', mail); ev.setTag('state', '仮'); if (i) ev.setTag('second', '1');
+      });
+    } catch (err) { evs.forEach(function (ev) { ev.deleteEvent(); }); throw err; } // 片方だけ残さない
+    sh.appendRow([new Date(), '仮予約', clean(a.name), clean(a.email), a.type, label, total, clean(a.pickup), clean(a.note), token, evs.map(function (ev) { return ev.getId(); }).join(','), user, a.other === '1' ? '代理' : '']);
     if (id) cache.put('id:' + id, '1', 21600);
     cache.remove('slots:' + live);
   } finally { lock.releaseLock(); }
@@ -427,11 +443,11 @@ function decide(d) {
     r = sh.getRange(n, 1, 1, 12).getValues()[0];
     if (d.action === '確定' || d.action === 'お断り') {
       if (r[1] !== '仮予約') return reply({ ok: false, error: 'done', state: r[1] });
-      var ev = bookCalendar(live).getEventById(r[10]);
+      var cal = bookCalendar(live), evs = String(r[10]).split(',').map(function (id) { return cal.getEventById(id); }); // 午前と午後の予約は2つ
       if (d.action === '確定') {
-        if (!ev) return reply({ ok: false, error: 'noevent' });
-        ev.setTitle(ev.getTitle().replace('【仮予約】', '【確定】')); ev.setTag('state', '確定');
-      } else if (ev) ev.deleteEvent();
+        if (evs.some(function (ev) { return !ev; })) return reply({ ok: false, error: 'noevent' });
+        evs.forEach(function (ev) { ev.setTitle(ev.getTitle().replace('【仮予約】', '【確定】')); ev.setTag('state', '確定'); });
+      } else evs.forEach(function (ev) { if (ev) ev.deleteEvent(); });
       sh.getRange(n, 2).setValue(d.action);
       r[1] = d.action; mailed = true;
       CacheService.getScriptCache().remove('slots:' + live);
