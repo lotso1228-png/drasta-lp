@@ -188,9 +188,10 @@ function setup() {
 // 予約専用のカレンダーに、スタッフが受付枠を予定として入れる
 //   「受付 仮免」「受付 本免」… 予約を受ける時間帯
 //   それ以外の予定         … その時間は埋まる（同時に教習できるのは1組。LINEで受けた予約や休みも、予定を入れれば埋まる）
+//   1人で教習と送迎をするため、予約の前後1時間も受けない。名前に「休」を含む予定と終日の予定は、その時間だけ埋まる
 // 指導員の予定が別のカレンダーにあるときは、スクリプト プロパティ BOOK_BUSY にカレンダーIDを入れる（複数はカンマ区切り）。
 // 時間の決まった予定と、「休み」を含む終日の予定がある時間を受けなくなる
-var BOOK = { from: 3, to: 30, open: 9, close: 17, max: 5, pending: 5 }; // 何日後から何日先まで、営業時間、1日の上限、承認待ちの上限
+var BOOK = { from: 3, to: 30, starts: [9, 10, 11, 13, 14, 15, 16, 17], gap: 1, max: 5, pending: 5 }; // 何日後から何日先まで、開始時刻（12時台はコースが休み）、予約の前後に空ける時間、1日の上限、承認待ちの上限
 var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
 var LIFF_CHANNEL = '2013474046'; // 予約ページ用のLINEログインのチャネルID（公開してよい値）
 var HOUR = 3600000, DAY = 86400000;
@@ -213,7 +214,10 @@ function openHours(cal) {
   var range = function (e) { return { s: e.getStartTime().getTime(), e: e.getEndTime().getTime() }; }, open = [], busy = [];
   cal.getEvents(new Date(start), new Date(end)).forEach(function (e) {
     var t = e.getTitle(), r = range(e);
-    if (t.indexOf('受付') !== 0) { busy.push(r); return; }
+    if (t.indexOf('受付') !== 0) {
+      if (!e.isAllDayEvent() && t.indexOf('休') < 0) { r.s -= BOOK.gap * HOUR; r.e += BOOK.gap * HOUR; }
+      busy.push(r); return;
+    }
     r.t = ['仮免', '本免'].filter(function (k) { return t.indexOf(k) >= 0; });
     open.push(r);
   });
@@ -227,13 +231,13 @@ function openHours(cal) {
   });
   for (var d = start; d < end; d += DAY) {
     var date = ymd(d);
-    for (var h = BOOK.open; h < BOOK.close; h++) {
+    BOOK.starts.forEach(function (h) {
       var a = d + h * HOUR, b = a + HOUR;
-      if (busy.some(function (x) { return x.s < b && x.e > a; })) continue;
+      if (busy.some(function (x) { return x.s < b && x.e > a; })) return;
       ['仮免', '本免'].forEach(function (t) {
         if (open.some(function (x) { return x.t.indexOf(t) >= 0 && x.s <= a && x.e >= b; })) (out[t][date] = out[t][date] || []).push(h);
       });
-    }
+    });
   }
   return out;
 }
@@ -414,7 +418,7 @@ function setupBooking() {
   // テスト用カレンダーに、動作確認の受付枠を入れる
   var t = bookCalendar(false), day = ymd(Date.now() + 5 * DAY);
   if (!t.getEvents(jst(day), jst(day, 24)).length) {
-    t.createEvent('受付 仮免', jst(day, 9), jst(day, 17)); t.createEvent('受付 本免', jst(ymd(Date.now() + 6 * DAY), 10), jst(ymd(Date.now() + 6 * DAY), 15));
+    t.createEvent('受付 仮免', jst(day, 9), jst(day, 18)); t.createEvent('受付 本免', jst(ymd(Date.now() + 6 * DAY), 10), jst(ymd(Date.now() + 6 * DAY), 15));
   }
   Logger.log('準備ができました');
 }
