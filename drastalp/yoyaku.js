@@ -6,6 +6,9 @@
   var btn = form.querySelector('.fm-submit'), data = null, max = 5, two2 = false, full = [], park = null, count = null; // count：受講済みと予約中のコマ数（コースがわかる方だけ）
   var $ = function (id) { return document.getElementById(id); };
   var live = /^(www\.)?dorasuta-ds\.com$/.test(location.hostname);
+  var LIFF_ID = '2013474046-9WUcgUMY'; // LINE Developers で発行した LIFF ID（公開してよい値）
+  // LINEのメニューの「予約状況の確認」から開いたとき（?view=status。LINEが一度 liff.state に包んで開く）
+  if (/view(=|%3D)status/i.test(location.search)) { status(); return; }
   function picked(name) { var i = form.querySelector('[name=' + name + ']:checked'); return i ? i.value : ''; }
   function draw(q, box, name, list) {
     var old = picked(name);
@@ -130,9 +133,11 @@
     });
   }
   function took(l) { // 受講したコマ数。コースがわからない方には、合計を出さない
-    var box = $('took');
     count = l && l.course ? l.count : null; full = l && l.days || []; park = l && l.park || null; draws();
-    box.textContent = ''; box.hidden = !l; $('course').textContent = l && l.course ? '（' + l.course + '）' : '';
+    lessonsTo($('took'), $('course'), l);
+  }
+  function lessonsTo(box, course, l) {
+    box.textContent = ''; box.hidden = !l; course.textContent = l && l.course ? '（' + l.course + '）' : '';
     if (!l) return;
     var add = function (p, tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
     ['仮免', '本免'].forEach(function (t) {
@@ -164,17 +169,50 @@
   });
 
   // LINEの中で開いたときは、確定のお知らせを公式LINEで送れるようにする。失敗してもメールで届くので、予約は止めない
-  var LIFF_ID = '2013474046-9WUcgUMY'; // LINE Developers で発行した LIFF ID（公開してよい値）
-  if (LIFF_ID && live) {
+  liffToken(function (token) { form.dispatchEvent(new CustomEvent('linetoken', { detail: token })); }, function () {});
+
+  // LINEの中で開いていれば本人確認用のトークンを渡し、そうでなければ no を呼ぶ
+  function liffToken(ok, no) {
+    if (!live) { no(); return; }
     var sdk = document.createElement('script');
     sdk.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
     sdk.onload = function () {
       window.liff.init({ liffId: LIFF_ID }).then(function () {
         var token = window.liff.isLoggedIn() && window.liff.getIDToken();
-        if (!token) return;
-        form.dispatchEvent(new CustomEvent('linetoken', { detail: token }));
-      }).catch(function (e) { console.warn(e); });
+        if (token) ok(token); else no();
+      }).catch(function (e) { console.warn(e); no(); });
     };
+    sdk.onerror = no;
     document.head.appendChild(sdk);
+  }
+
+  // 予約状況の画面
+  function status() {
+    var box = $('status'), msg = $('st-msg'), W = '日月火水木金土';
+    var add = function (p, tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
+    form.hidden = true; box.hidden = false; document.title = '予約状況の確認 | ドラスタ自動車教習所';
+    var say = function (t) { msg.textContent = t; msg.hidden = !t; };
+    box.addEventListener('linetoken', function (e) {
+      var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 30000);
+      fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'mine', live: live, line_token: e.detail }) }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) { say(r.error === 'who' ? 'ご本人を確認できませんでした。この画面を閉じて、LINEのメニューからもう一度開いてください。' : '予約状況を読み込めませんでした。時間をおいてもう一度開いてください。'); return; }
+        $('st-foot').hidden = false;
+        if (!r.name) { say(''); $('st-none').hidden = false; return; }
+        $('st-who').hidden = false; $('st-who').querySelector('b').textContent = r.name;
+        lessonsTo($('st-took'), $('st-course'), r.lessons);
+        say(r.list.length ? '' : 'これからの予約はありません。');
+        $('st-list').textContent = '';
+        r.list.forEach(function (v) {
+          var li = add($('st-list'), 'li'), d = v.date.split('-').map(Number), h = add(li, 'p', 'st-h');
+          add(h, 'span', v.state === '確定' ? 'st-ok' : 'st-yet', v.state); add(h, 'span', '', v.type + '許の練習');
+          add(li, 'p', 'st-d', d[1] + '月' + d[2] + '日（' + W.charAt(new Date(v.date + 'T00:00:00Z').getUTCDay()) + '）' + v.from + '〜' + v.to);
+          if (v.meet) { add(li, 'p', 'st-m', '集合：' + v.meet); add(li, 'p', 'st-m', '場所：' + v.place); }
+          else add(li, 'p', 'st-m', 'スタッフが確認しています。確定したら、公式LINEでお知らせします。');
+        });
+      }).catch(function () { say('予約状況を読み込めませんでした。時間をおいてもう一度開いてください。'); }).then(function () { clearTimeout(t); });
+    });
+    liffToken(function (token) { box.dispatchEvent(new CustomEvent('linetoken', { detail: token })); }, function () {
+      say('この画面は、スマホのLINEで公式LINEのメニューから開いてください。');
+    });
   }
 })();

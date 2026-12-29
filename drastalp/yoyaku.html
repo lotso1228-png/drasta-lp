@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=14">
+<link rel="stylesheet" href="forms.css?v=15">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -33,7 +33,7 @@
 <form class="fm-form" data-form="booking" data-done="仮予約を受け付けました。まだ確定ではありません。スタッフが確認し、確定したら{by}でお知らせします。" novalidate>
 <h1>練習日の予約</h1>
 <p class="fm-lead">空いている日時を選んで送信してください。スタッフが確認し、確定したら<span data-by>メール</span>でお知らせします。</p>
-<p class="fm-note">利用規約への同意がお済みの方のページです。変更や取り消しは、公式LINEでご連絡ください。</p>
+<p class="fm-note">利用規約への同意がお済みの方のページです。まだの方は、先に<a href="terms.html">利用規約</a>へお進みください。変更や取り消しは、公式LINEでご連絡ください。</p>
 <p class="fm-load" role="status">空いている日時を読み込んでいます…</p>
 <p class="fm-load" id="who-load" role="status" hidden>ご本人を確認しています…</p>
 <div class="who" id="who" hidden><p><b></b> 様<span id="course"></span></p><div id="took" hidden></div></div>
@@ -58,6 +58,15 @@
 <p class="fm-err" role="alert" hidden></p>
 <button class="fm-submit" type="submit">この日時で仮予約する</button>
 </form>
+<section id="status" hidden>
+<h1>予約状況の確認</h1>
+<div class="who" id="st-who" hidden><p><b></b> 様<span id="st-course"></span></p><div id="st-took" hidden></div></div>
+<p class="fm-load" id="st-msg" role="status">予約状況を読み込んでいます…</p>
+<ul id="st-list"></ul>
+<div class="q" id="st-none" hidden><p>このLINEからの予約は、まだありません。</p><p>初めて予約する方は、先に<a href="terms.html">利用規約への同意</a>をお済ませください。</p></div>
+<div id="st-foot" hidden><p class="fm-note">変更や取り消しは、予約日の3日前の23:59までに公式LINEでご連絡ください。過ぎるとキャンセル料がかかります。</p>
+<a class="fm-submit" href="yoyaku.html">練習日を予約する</a></div>
+</section>
 <section class="fm-done" id="done" tabindex="-1" hidden>
   <p class="fm-check" aria-hidden="true">✓</p>
   <h1>仮予約しました</h1>
@@ -70,6 +79,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=10"></script>
-<script src="yoyaku.js?v=14"></script>
+<script src="yoyaku.js?v=15"></script>
 </body>
 </html>

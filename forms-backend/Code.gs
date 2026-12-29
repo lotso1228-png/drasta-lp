@@ -41,6 +41,7 @@ function doPost(e) {
     if (d.form === 'slots') return slots(d);
     if (d.form === 'booking') return booking(d);
     if (d.form === 'me') return me(d);
+    if (d.form === 'mine') return mine(d);
     if (d.form === 'decide') return decide(d);
     var def = Object.prototype.hasOwnProperty.call(FORMS, d.form) ? FORMS[d.form] : null;
     if (!def || d.website) return reply({ ok: false });
@@ -347,6 +348,26 @@ function me(d) {
   if (!k) return reply({ ok: true, name: '' });
   var r = { ok: true, name: k.name };
   try { r.lessons = lessons(SpreadsheetApp.openById(SHEET_ID), d.live === true, k.name, k.email); } catch (err) { console.error(err); } // 数えられなくても予約は止めない
+  return reply(r);
+}
+
+// 予約状況の画面（yoyaku?view=status）。LINEで確かめたご本人の、これからの予定とコマ数だけを返す
+function mine(d) {
+  var live = d.live === true, user = lineUser(d.line_token);
+  if (!user) return reply({ ok: false, error: 'who' });
+  var k = known(live, user), cal = bookCalendar(live);
+  if (!k || !cal) return reply({ ok: true, name: '', list: [] });
+  var now = Date.now(), mail = k.email.trim().toLowerCase(), hm = function (t) { return new Date(t + 9 * HOUR).toISOString().slice(11, 16).replace(/^0/, ''); };
+  var list = cal.getEvents(new Date(now), new Date(now + 90 * DAY)).map(function (e) {
+    var m = e.getTitle().match(TITLE), tag = e.getTag('email');
+    if (!m || e.isAllDayEvent() || norm(m[3]) !== norm(k.name.slice(0, 40)) || (tag && tag !== mail)) return null;
+    var s = e.getStartTime().getTime(), sure = m[1] !== '【仮予約】';
+    var place = m[2] === '仮免' ? '大和八木駅' : e.getTitle().indexOf('縦列') >= 0 ? '大和八木駅（縦列駐車）' : '光明池駅';
+    // 集合場所は、確定のときに変わることがあるので、確定してから出す
+    return { date: ymd(s), from: hm(s), to: hm(e.getEndTime().getTime()), type: m[2], state: sure ? '確定' : '仮予約', meet: sure ? hm(s - HOUR / 2) : '', place: sure ? MEET[place] : '', at: s };
+  }).filter(Boolean).sort(function (x, y) { return x.at - y.at; });
+  var r = { ok: true, name: k.name, list: list };
+  try { r.lessons = lessons(SpreadsheetApp.openById(SHEET_ID), live, k.name, k.email); } catch (err) { console.error(err); }
   return reply(r);
 }
 

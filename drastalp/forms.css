@@ -76,13 +76,13 @@
 .cal-d input:focus-visible+span{outline:3px solid #f6c76b;outline-offset:-3px}
 /* 予約ページ：受講したコマ数 */
 #course{font-size:14px}
-#took{flex-basis:100%;min-width:0;border-top:1px solid #d5e4ee;padding-top:10px}
+:is(#took,#st-took){flex-basis:100%;min-width:0;border-top:1px solid #d5e4ee;padding-top:10px}
 .took-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:12px}
 .took-t{font-weight:700}
 .took-n{font-size:15px;white-space:nowrap}
 .took-n b{font-size:22px}
 .took-w{margin-left:auto;font-size:13px;color:#566873;white-space:nowrap}
-#took .hint{font-size:14px}
+:is(#took,#st-took) .hint{font-size:14px}
 .took-b{flex-basis:100%;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3eaef}
 .took-b i{background:#9cc3e2}
 .took-b .on{background:var(--navy)}
@@ -95,3 +95,13 @@
 #sum .sum-t{margin-top:8px;padding-top:8px;border-top:1px solid #c9dbe6;text-align:right}
 #sum b{font-size:24px;color:var(--navy)}
 #sum #sum-l{text-align:right;font-weight:700}
+/* 予約状況の画面 */
+#st-list{list-style:none;margin:0 0 14px;padding:0}
+#st-list li{margin:0 0 12px;padding:16px 18px;border:1px solid var(--card-b);border-radius:14px;background:#fff}
+#st-list p{margin:0;line-height:1.7}
+.st-h{display:flex;align-items:center;gap:10px;font-weight:700}
+.st-ok,.st-yet{padding:2px 12px;border-radius:999px;font-size:14px}
+.st-ok{background:var(--navy);color:#fff}.st-yet{background:#fdf0d2;color:#6b4700}
+#st-list .st-d{margin:6px 0;font-size:19px;font-weight:700;color:var(--navy)}
+#st-none p{margin:0;line-height:1.8}
+#st-none a,.fm-note a{color:var(--navy);text-decoration:underline}
