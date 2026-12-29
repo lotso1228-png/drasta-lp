@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=12">
+<link rel="stylesheet" href="forms.css?v=13">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -45,15 +45,16 @@
 <p class="fm-note" id="none" hidden>今、予約できる日時がありません。お手数ですが、公式LINEでご相談ください。</p>
 <fieldset class="q" id="q-date" hidden><legend>練習日<span class="req">必須</span></legend><p class="hint">○の日を押して選んでください。×の日は予約できません</p><div id="dates"></div></fieldset>
 <fieldset class="q" id="q-start" hidden><legend>開始時刻<span class="req">必須</span></legend><div class="picks" id="starts"></div></fieldset>
-<fieldset class="q" id="q-hours" hidden><legend>教習時間<span class="req">必須</span></legend><div class="picks" id="hours"></div></fieldset>
+<fieldset class="q" id="q-hours" hidden><legend><span id="t1">教習時間</span><span class="req">必須</span></legend><div class="picks" id="hours"></div></fieldset>
 <fieldset class="q" id="q-start2" hidden><legend><span id="second"></span><span class="opt">任意</span></legend><p class="hint">同じ日の午前と午後を、まとめて予約できます（1日5時間まで）</p><div class="picks" id="starts2"></div></fieldset>
-<fieldset class="q" id="q-hours2" hidden><legend>もう1つの教習時間<span class="req">必須</span></legend><div class="picks" id="hours2"></div></fieldset>
+<fieldset class="q" id="q-hours2" hidden><legend><span id="t2">教習時間</span><span class="req">必須</span></legend><div class="picks" id="hours2"></div></fieldset>
 <fieldset class="q" data-when="type=仮免" hidden><legend>送迎（大和八木駅）</legend><label class="ch"><input type="radio" name="pickup" value="希望する" checked><span>希望する</span></label></fieldset>
 <div class="q"><label for="note">連絡事項<span class="opt">任意</span></label>
 <textarea id="note" name="note" rows="3" maxlength="500"></textarea></div>
 <input type="hidden" name="line_token"><input type="hidden" name="known">
 <div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="q agree" data-id><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
+<div id="sum" role="status" hidden><p class="sum-h">選んだ内容</p><p id="sum-d"></p><ul></ul><p class="sum-t">合計 <b id="sum-t"></b></p></div>
 <p class="fm-err" role="alert" hidden></p>
 <button class="fm-submit" type="submit">この日時で仮予約する</button>
 </form>
@@ -69,6 +70,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=9"></script>
-<script src="yoyaku.js?v=10"></script>
+<script src="yoyaku.js?v=11"></script>
 </body>
 </html>

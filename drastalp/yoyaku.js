@@ -62,8 +62,28 @@
     var s2 = Number(picked('start2')), list2 = [];
     for (var j = 1; s2 && j <= run(h, s2, left); j++) list2.push([j, j + '時間（' + (s2 + j) + ':00 終了予定）']);
     draw($('q-hours2'), $('hours2'), 'hours2', list2);
+    var both = s2 > 0; // 午前と午後の両方を選んだときだけ、見出しにどちらの時間かを付ける
+    $('t1').textContent = (both ? (am ? '午前の' : '午後の') : '') + '教習時間';
+    $('t2').textContent = (am ? '午後の' : '午前の') + '教習時間';
+    sum();
     none.hidden = !(data && type && !keys.length);
     btn.hidden = !data || !none.hidden;
+  }
+  // 選んだ日時と合計を、送信ボタンの上にまとめて出す
+  function sum() {
+    var d = picked('date'), parts = [['start', 'hours'], ['start2', 'hours2']].map(function (n) { return [Number(picked(n[0])), Number(picked(n[1]))]; })
+      .filter(function (p) { return p[0] && p[1]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var box = $('sum'), ul = box.querySelector('ul'), t = 0;
+    box.hidden = !(d && picked('hours'));
+    if (box.hidden) return;
+    $('sum-d').textContent = Number(d.slice(5, 7)) + '月' + Number(d.slice(8)) + '日（' + '日月火水木金土'.charAt(new Date(d + 'T00:00:00Z').getUTCDay()) + '）' + picked('type') + '許の練習';
+    ul.textContent = '';
+    parts.forEach(function (p) {
+      var li = document.createElement('li'); t += p[1];
+      li.textContent = (p[0] < 12 ? '午前' : '午後') + '　' + p[0] + ':00〜' + (p[0] + p[1]) + ':00（' + p[1] + '時間）'; ul.appendChild(li);
+    });
+    if (picked('start2') && !picked('hours2')) { var w = document.createElement('li'); w.className = 'yet'; w.textContent = (Number(picked('start2')) < 12 ? '午前' : '午後') + '　' + picked('start2') + ':00から（時間が未選択です）'; ul.appendChild(w); }
+    $('sum-t').textContent = t + '時間（' + t + 'コマ）';
   }
   function get() {
     load.hidden = false; btn.hidden = true;
@@ -76,6 +96,7 @@
     }).then(function () { clearTimeout(t); });
   }
   form.addEventListener('change', function (e) {
+    if (e.target.name === 'hours2') sum();
     if (!/^(type|date|start|hours|start2)$/.test(e.target.name)) return;
     var n = e.target.name, v = e.target.value;
     draws();

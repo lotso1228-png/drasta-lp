@@ -86,3 +86,11 @@
 .took-b{flex-basis:100%;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3eaef}
 .took-b i{background:#9cc3e2}
 .took-b .on{background:var(--navy)}
+/* 予約ページ：選んだ日時と合計 */
+#sum{margin:16px 0;padding:16px 18px;border:2px solid var(--navy);border-radius:12px;background:#fff;line-height:1.7}
+#sum p,#sum ul{margin:0;padding:0;list-style:none}
+#sum .sum-h{font-size:14px;color:#566873}
+#sum-d{font-size:18px;font-weight:700}
+#sum .yet{color:#c62828}
+#sum .sum-t{margin-top:8px;padding-top:8px;border-top:1px solid #c9dbe6;text-align:right}
+#sum b{font-size:24px;color:var(--navy)}
