@@ -198,6 +198,7 @@ var BOOK = { from: 3, to: 30, max: 5, pending: 5, // 何日後から何日先ま
 function gapOf(title) { return BOOK.gap[title.indexOf('縦列') >= 0 ? '縦列' : title.indexOf('本免') >= 0 ? '本免' : '仮免']; }
 var BOOK_SHEET = '練習予約（サイト）', MEMBER_SHEET = '予約できる方', SITE = 'https://dorasuta-ds.com/';
 var LIFF_CHANNEL = '2013474046'; // 予約ページ用のLINEログインのチャネルID（公開してよい値）
+var TITLE = /^(【(?:仮予約|確定)】)?\s*(仮免|本免)(?:（縦列駐車）)?\s*(.+?)\s*様?\s*$/; // 予定の名前。2：教習、3：お名前
 var HOUR = 3600000, DAY = 86400000;
 
 function jst(date, hour) { return new Date(new Date(date + 'T00:00:00+09:00').getTime() + (hour || 0) * HOUR); }
@@ -321,7 +322,7 @@ function lessons(ss, live, name, email, before) {
   var out = { course: courseOf(ss, live, name, email), count: {}, days: [], park: null }, hon = [], cal = bookCalendar(live), now = Date.now(), mail = String(email).trim().toLowerCase();
   ['仮免', '本免'].forEach(function (t) { out.count[t] = { done: 0, booked: 0, total: out.course ? COURSE[out.course][t] : 0 }; });
   if (cal) cal.getEvents(new Date(now - 550 * DAY), new Date(now + (BOOK.to + 2) * DAY)).forEach(function (e) {
-    var m = e.getTitle().match(/^(【(?:仮予約|確定)】)?\s*(仮免|本免)(?:（縦列駐車）)?\s*(.+?)\s*様?\s*$/);
+    var m = e.getTitle().match(TITLE);
     if (!m || norm(m[3]) !== norm(String(name).slice(0, 40)) || e.isAllDayEvent() || (before && e.getStartTime().getTime() >= before)) return;
     var tag = e.getTag('email');
     if (tag && tag !== mail) return;
@@ -385,8 +386,9 @@ function booking(d) {
     })) { cache.remove('slots:' + live); return reply({ ok: false, error: 'taken' }); }
     var mail = String(a.email).trim().toLowerCase(), used = 0, wait = 0;
     cal.getEvents(new Date(), new Date(Date.now() + (BOOK.to + 2) * DAY)).forEach(function (e) {
-      if (e.getTag('email') !== mail) return;
-      if (ymd(e.getStartTime()) === a.date) used += (e.getEndTime() - e.getStartTime()) / HOUR;
+      var tag = e.getTag('email'), m = !tag && !e.isAllDayEvent() && e.getTitle().match(TITLE); // スタッフが手で入れた予定は、お名前で見分ける
+      if (tag ? tag !== mail : !(m && norm(m[3]) === norm(String(a.name).slice(0, 40)))) return;
+      if (ymd(e.getStartTime()) === a.date) used += Math.max(1, Math.round((e.getEndTime() - e.getStartTime()) / HOUR));
       if (e.getTag('state') === '仮' && !e.getTag('second')) wait++; // 午前と午後の予約は1件と数える
     });
     // 本免は1日2コマ（1回）まで。スタッフがカレンダーに手で入れた予定も数える
