@@ -19,13 +19,13 @@
   }
   function call(action) {
     var p = pick.querySelector('input:checked');
-    load.hidden = false; load.textContent = action ? '処理しています…' : '読み込んでいます…'; err.hidden = true;
+    load.hidden = false; load.classList.add('busy'); load.textContent = action ? '処理しています…' : '読み込んでいます…'; err.hidden = true;
     btns.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
     fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ form: 'decide', token: token, action: action, place: action && p ? p.value : '' }) }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok && r.error === 'done') { call(''); return; }
       if (!r.ok) throw new Error(r.error);
       show(r);
-      load.hidden = !action;
+      load.hidden = !action; load.classList.remove('busy');
       if (action) load.textContent = (action === '確定' ? '確定しました。' : 'お断りしました。') + (r.mailed ? 'お客様に' + (r.mailed === 'line' ? '公式LINE' : 'メール') + 'でお知らせしました。' : 'お客様へのお知らせは送れませんでした。LINEのトークでご連絡ください。');
     }).catch(function (e) {
       load.hidden = true; err.hidden = false; err.textContent = WHY[e.message] || '通信できませんでした。もう一度開いて、状態を確認してください。';

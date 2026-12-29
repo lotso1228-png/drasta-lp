@@ -102,13 +102,13 @@
     if (c && c.total) $('sum-l').textContent = left >= 0 ? '予約後の' + picked('type') + '許の残り ' + left + '／' + c.total + 'コマ' : 'コースの' + c.total + 'コマを' + -left + 'コマ超えています。公式LINEでご相談ください。';
   }
   function get() {
-    load.hidden = false; btn.hidden = true;
+    load.hidden = false; load.classList.add('busy'); btn.hidden = true;
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 30000);
     return fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'slots', live: live }) }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       data = r.slots; max = r.max; two2 = r.two === true; load.hidden = true; draws();
     }).catch(function () {
-      load.textContent = '空いている日時を読み込めませんでした。時間をおいてもう一度開くか、公式LINEでご連絡ください。';
+      load.classList.remove('busy'); load.textContent = '空いている日時を読み込めませんでした。時間をおいてもう一度開くか、公式LINEでご連絡ください。';
     }).then(function () { clearTimeout(t); });
   }
   form.addEventListener('change', function (e) {
@@ -191,7 +191,7 @@
     var box = $('status'), msg = $('st-msg'), W = '日月火水木金土';
     var add = function (p, tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text || ''; p.appendChild(e); return e; };
     form.hidden = true; box.hidden = false; document.title = '予約状況の確認 | ドラスタ自動車教習所';
-    var say = function (t) { msg.textContent = t; msg.hidden = !t; };
+    var say = function (t) { msg.classList.remove('busy'); msg.textContent = t; msg.hidden = !t; };
     box.addEventListener('linetoken', function (e) {
       var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 30000);
       fetch(ENDPOINT, { method: 'POST', signal: ac.signal, body: JSON.stringify({ form: 'mine', live: live, line_token: e.detail }) }).then(function (r) { return r.json(); }).then(function (r) {
