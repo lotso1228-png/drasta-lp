@@ -80,6 +80,9 @@
       first.scrollIntoView({ block: 'center' });
       return;
     }
+    var extra = { msg: '' }; // ページごとの確認（terms.js の分割の合計など）
+    form.dispatchEvent(new CustomEvent('formcheck', { detail: extra }));
+    if (extra.msg) { fail(extra.msg); return; }
     var url = form.dataset.endpoint || ENDPOINT;
     if (!url) { fail('このフォームは準備中です。お手数ですが、LINEでご連絡ください。'); return; }
     var answers = {};
@@ -87,6 +90,7 @@
     // 料金は選んだ金額か、「その他」で入力した金額を送る
     if (answers.price && answers.price !== 'その他') answers.amount = answers.price;
     delete answers.price;
+    Object.keys(answers).forEach(function (k) { if (/^inst\d/.test(k)) delete answers[k]; }); // 分割の各回は plan にまとめて送る
     if (form.dataset.version) answers.version = form.dataset.version;
     btn.disabled = true; btn.textContent = '送信しています…';
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000);

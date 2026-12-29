@@ -5,11 +5,15 @@
  */
 var SHEET_ID = '1f-N4zducLxBCfcGLGeEhyQ48DpubtXMIEz78JHTCWK0';
 var NOTIFY_TO = 'drastads@gmail.com'; // 新しい回答の通知先
-var TERMS_VERSION = '2026年12月29日改定（第2版）';
-// 前の版のページからの同意も受け付け、控えには同意した版の文面を載せる（第10条の予約方法と末尾の日付だけが違う）
-var TERMS_PREV = '2026年12月29日改定';
+var TERMS_VERSION = '2026年12月29日改定（第3版）';
+// 前の版のページからの同意も受け付け、控えには同意した版の文面を載せる
+//   第2版 → 第3版：第6条第2項の主語（当校 → お客様）／初版 → 第2版：第10条に予約フォームを追加
+var TERMS_OLD = ['2026年12月29日改定（第2版）', '2026年12月29日改定'];
 function termsText(version) {
-  return version === TERMS_PREV ? TERMS.replace('）又は当校ウェブサイト上の予約フォームを通して', '）を通して').replace('改定（第2版）】', '改定】') : TERMS;
+  var t = TERMS, n = TERMS_OLD.indexOf(version);
+  if (n >= 0) t = t.replace('お客様は当然に期限の利益', '当校は当然に期限の利益').replace('改定（第3版）】', '改定（第2版）】');
+  if (n >= 1) t = t.replace('）又は当校ウェブサイト上の予約フォームを通して', '）を通して').replace('改定（第2版）】', '改定】');
+  return t;
 }
 
 // [項目名, 見出し, 必須か]
@@ -27,7 +31,8 @@ var FORMS = {
     ['name', 'お名前', 1], ['email', 'メールアドレス', 1], ['agree', '利用規約への同意', 1],
     ['version', '同意した規約の版', 1], ['privacy', 'プライバシーポリシー', 1],
     // 画面では必須。欄がなかった頃のページからの送信も受け付けるため、ここでは任意にする
-    ['course', '申込コース'], ['amount', '教習料金の総額（税込・円）']] }
+    ['course', '申込コース'], ['amount', '教習料金の総額（税込・円）'],
+    ['pay', '支払い方法'], ['times', '支払回数'], ['plan', '支払予定'], ['zip', '郵便番号'], ['address', 'ご住所']] }
 };
 
 function doPost(e) {
@@ -43,10 +48,12 @@ function doPost(e) {
       if (def.fields[i][2] && !String(a[def.fields[i][0]] || '').trim()) return reply({ ok: false, error: 'required' });
     }
     if (d.form === 'terms') {
-      if (a.version !== TERMS_VERSION && a.version !== TERMS_PREV) return reply({ ok: false, error: 'version' });
+      if (a.version !== TERMS_VERSION && TERMS_OLD.indexOf(a.version) < 0) return reply({ ok: false, error: 'version' });
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return reply({ ok: false, error: 'email' });
       if (a.course && !/^(普通コース|経験者コース)$/.test(a.course)) return reply({ ok: false, error: 'course' });
       if (a.amount && !/^[1-9][\d,]{3,8}$/.test(a.amount)) return reply({ ok: false, error: 'amount' });
+      if (a.pay && !/^(一括払い|分割払い)$/.test(a.pay)) return reply({ ok: false, error: 'pay' });
+      if (a.pay === '分割払い' && !(a.zip && a.address && planOk(a))) return reply({ ok: false, error: 'plan' });
     }
     var id = String(d.id || '').slice(0, 60);
     var now = new Date(), cache = CacheService.getScriptCache();
@@ -85,9 +92,21 @@ function clean(v) {
   return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 
-// 申込コースと金額（利用規約フォームだけ）
+// 分割の予定。1行に「1回目：2027年1月10日 70,000円」の形で入る。回数と合計が合っているかを確かめる
+function planOk(a) {
+  var lines = String(a.plan || '').split('\n'), sum = 0;
+  var ok = lines.every(function (l, i) {
+    var m = l.match(/^(\d+)回目：\d{4}年\d{1,2}月\d{1,2}日 ([\d,]+)円$/);
+    if (m) sum += Number(m[2].replace(/,/g, ''));
+    return m && Number(m[1]) === i + 1;
+  });
+  return ok && lines.length >= 2 && lines.length <= 12 && lines.length === Number(a.times) && sum === Number(String(a.amount).replace(/,/g, ''));
+}
+
+// 申込コースと金額（利用規約フォームだけ）。ご住所は通知や控えに載せず、シートだけに残す
 function order(a) {
-  return a.amount ? 'お申し込みのコース：' + a.course + '\n教習料金の総額：' + a.amount + '円（税込）\n' : '';
+  return a.amount ? 'お申し込みのコース：' + a.course + '\n教習料金の総額：' + a.amount + '円（税込）\n' +
+    (a.pay ? 'お支払い方法：' + a.pay + (a.pay === '分割払い' ? '（' + a.times + '回）\n' + a.plan : '') + '\n' : '') : '';
 }
 
 // スタッフへの通知。個人情報はお名前とLINEの表示名（規約は申込内容も）だけにして、詳しい回答はシートで見る
@@ -449,7 +468,7 @@ var TERMS =
   "\n" +
   "第６条（分割払い）\n" +
   "１．お客様は、本契約に基づく対価としてプランに応じた金額を別途定める支払スケジュールに従い、分割して支払うものとする。\n" +
-  "２．お客様がいずれか一回の支払を遅滞した場合、当校は当然に期限の利益を喪失し、当校は残額の全部について直ちに支払を請求できるものとする。\n" +
+  "２．お客様がいずれか一回の支払を遅滞した場合、お客様は当然に期限の利益を喪失し、当校は残額の全部について直ちに支払を請求できるものとする。\n" +
   "３．前項の場合、当校は何らの催告を要せず、本契約の全部または一部を解除できるものとする。\n" +
   "４．前二項の措置は、当校の損害賠償請求を妨げないものとする。\n" +
   "\n" +
@@ -596,4 +615,4 @@ var TERMS =
   "１．本規約及び本契約の準拠法は、日本法とします。\n" +
   "２．本規約又は本契約に起因又は関連する一切の紛争については、奈良地方裁判所又は奈良簡易裁判所を第一審の専属的合意管轄裁判所とします。\n" +
   "以上\n" +
-  "【2026年11月01日制定／2026年12月29日改定（第2版）】";
+  "【2026年11月01日制定／2026年12月29日改定（第3版）】";

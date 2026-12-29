@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="forms.css?v=5">
+<link rel="stylesheet" href="forms.css?v=6">
 </head>
 <body class="formpage">
 <a class="skip" href="#main">本文へスキップ</a>
@@ -30,7 +30,7 @@
   </a>
 </div></header>
 <main id="main" class="fm">
-<form class="fm-form" data-form="terms" data-version="2026年12月29日改定（第2版）" data-done="利用規約への同意を受け付けました。控えを、ご入力のメールアドレスにお送りします。" novalidate>
+<form class="fm-form" data-form="terms" data-version="2026年12月29日改定（第3版）" data-done="利用規約への同意を受け付けました。控えを、ご入力のメールアドレスにお送りします。" novalidate>
 <h1>利用規約への同意</h1>
 <p class="fm-lead">全文をお読みいただき、内容に問題がなければ、下の欄に入力して同意をお願いします。</p>
 <div class="fm-terms" tabindex="0" role="region" aria-label="利用規約の全文">
@@ -97,7 +97,7 @@
 <p>６．第１項に基づく教習料金を除くその他の費用（費用の名目の如何は問いません。）は、経済情勢その他の事由により予告なく変更する場合があります。</p>
 <h2>第６条（分割払い）</h2>
 <p>１．お客様は、本契約に基づく対価としてプランに応じた金額を別途定める支払スケジュールに従い、分割して支払うものとする。</p>
-<p>２．お客様がいずれか一回の支払を遅滞した場合、当校は当然に期限の利益を喪失し、当校は残額の全部について直ちに支払を請求できるものとする。</p>
+<p>２．お客様がいずれか一回の支払を遅滞した場合、お客様は当然に期限の利益を喪失し、当校は残額の全部について直ちに支払を請求できるものとする。</p>
 <p>３．前項の場合、当校は何らの催告を要せず、本契約の全部または一部を解除できるものとする。</p>
 <p>４．前二項の措置は、当校の損害賠償請求を妨げないものとする。</p>
 <h2>第７条（中途解約）</h2>
@@ -221,7 +221,7 @@
 <p>１．本規約及び本契約の準拠法は、日本法とします。</p>
 <p>２．本規約又は本契約に起因又は関連する一切の紛争については、奈良地方裁判所又は奈良簡易裁判所を第一審の専属的合意管轄裁判所とします。</p>
 <p>以上</p>
-<p>【2026年11月01日制定／2026年12月29日改定（第2版）】</p>
+<p>【2026年11月01日制定／2026年12月29日改定（第3版）】</p>
 </div>
 <div class="q"><label for="name">お名前（漢字フルネーム）<span class="req">必須</span></label><p class="hint" id="name-h">姓名の間にスペースは入れないでください（例：運転太郎）</p>
 <input id="name" name="name" type="text" maxlength="40" autocomplete="name" aria-describedby="name-h" required></div>
@@ -237,6 +237,29 @@
 <label class="ch"><input type="radio" name="price" value="その他" required><span>その他の金額（別の金額でご案内を受けた方）</span></label></fieldset>
 <div class="q" data-when="price=その他" hidden><label for="amount">ご案内を受けた総額（税込・円）<span class="req">必須</span></label><p class="hint" id="amount-h">数字で入力してください。金額のご案内がまだの方は、送信する前にLINEでお問い合わせください。</p>
 <input id="amount" name="amount" type="text" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="amount-h" data-yen required></div>
+<fieldset class="q"><legend>お支払い方法<span class="req">必須</span></legend>
+<label class="ch"><input type="radio" name="pay" value="一括払い" required><span>一括払い</span></label>
+<label class="ch"><input type="radio" name="pay" value="分割払い" required><span>分割払い</span></label></fieldset>
+<p class="fm-note" data-when="pay=分割払い" hidden>LINEでご案内した支払予定（回数・期日・金額）を、そのまま入力してください。ご案内がまだの方は、送信する前にLINEでお問い合わせください。</p>
+<fieldset class="q" data-when="pay=分割払い" hidden><legend>支払回数<span class="req">必須</span></legend><div class="picks sm">
+<label class="ch"><input type="radio" name="times" value="2" required><span>2回</span></label>
+<label class="ch"><input type="radio" name="times" value="3" required><span>3回</span></label>
+<label class="ch"><input type="radio" name="times" value="4" required><span>4回</span></label>
+<label class="ch"><input type="radio" name="times" value="5" required><span>5回</span></label>
+<label class="ch"><input type="radio" name="times" value="6" required><span>6回</span></label>
+<label class="ch"><input type="radio" name="times" value="7" required><span>7回</span></label>
+<label class="ch"><input type="radio" name="times" value="8" required><span>8回</span></label>
+<label class="ch"><input type="radio" name="times" value="9" required><span>9回</span></label>
+<label class="ch"><input type="radio" name="times" value="10" required><span>10回</span></label>
+<label class="ch"><input type="radio" name="times" value="11" required><span>11回</span></label>
+<label class="ch"><input type="radio" name="times" value="12" required><span>12回</span></label></div></fieldset>
+<div id="plan" data-when="times" hidden></div>
+<p class="fm-load" id="plan-sum" role="status" hidden></p>
+<input type="hidden" name="plan">
+<div class="q" data-when="pay=分割払い" hidden><label for="zip">郵便番号<span class="req">必須</span></label>
+<input id="zip" name="zip" type="text" inputmode="numeric" maxlength="8" autocomplete="postal-code" pattern="[0-9０-９]{3}[\-－ー−]?[0-9０-９]{4}" placeholder="634-0000" required></div>
+<div class="q" data-when="pay=分割払い" hidden><label for="address">ご住所<span class="req">必須</span></label><p class="hint" id="address-h">都道府県から、建物名・部屋番号まで。お支払いに関するご連絡や書類の送付に使います。</p>
+<input id="address" name="address" type="text" maxlength="150" autocomplete="street-address" aria-describedby="address-h" required></div>
 <div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="q agree"><label class="ch"><input type="checkbox" name="agree" value="同意" required><span>利用規約の内容に同意の上、承諾します。</span></label></div><div class="q agree"><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
 <p class="fm-err" role="alert" hidden></p>
@@ -253,6 +276,7 @@
 </main>
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
-<script src="forms.js?v=7"></script>
+<script src="forms.js?v=8"></script>
+<script src="terms.js?v=1"></script>
 </body>
 </html>
