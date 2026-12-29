@@ -67,9 +67,6 @@
     ask(false); wait.hidden = false;
     form.querySelectorAll('[data-id]').forEach(function (q) { q.hidden = true; });
   }
-  who.querySelector('button').addEventListener('click', function () {
-    form.elements.other.value = '1'; ask(false); form.elements.name.focus();
-  });
   form.addEventListener('formcheck', function (e) { if (!wait.hidden) e.detail.msg = 'ご本人を確認しています。少し待ってから、もう一度押してください。'; });
   form.addEventListener('linetoken', function (e) {
     form.elements.line_token.value = e.detail;

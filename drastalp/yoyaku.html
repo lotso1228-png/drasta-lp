@@ -36,7 +36,7 @@
 <p class="fm-note">利用規約への同意がお済みの方のページです。変更や取り消しは、公式LINEでご連絡ください。</p>
 <p class="fm-load" role="status">空いている日時を読み込んでいます…</p>
 <p class="fm-load" id="who-load" role="status" hidden>ご本人を確認しています…</p>
-<div class="who" id="who" hidden><p><b></b> 様</p><button type="button">別の方の予約をする</button></div>
+<div class="who" id="who" hidden><p><b></b> 様</p></div>
 <div class="q" data-id><label for="name">お名前（漢字フルネーム）<span class="req">必須</span></label><p class="hint" id="name-h">利用規約に同意したときと同じお名前</p>
 <input id="name" name="name" type="text" maxlength="40" autocomplete="name" aria-describedby="name-h" required></div>
 <div class="q" data-id><label for="email">メールアドレス<span class="req">必須</span></label><p class="hint" id="email-h">利用規約に同意したときと同じメールアドレス<span data-next hidden>。次回からは、このLINEで開くと入力を省けます</span></p>
@@ -49,7 +49,7 @@
 <fieldset class="q" data-when="type=仮免" hidden><legend>送迎（大和八木駅）<span class="req">必須</span></legend><label class="ch"><input type="radio" name="pickup" value="希望する" required><span>希望する</span></label><label class="ch"><input type="radio" name="pickup" value="不要" required><span>不要</span></label></fieldset>
 <div class="q"><label for="note">連絡事項<span class="opt">任意</span></label>
 <textarea id="note" name="note" rows="3" maxlength="500"></textarea></div>
-<input type="hidden" name="line_token"><input type="hidden" name="known"><input type="hidden" name="other">
+<input type="hidden" name="line_token"><input type="hidden" name="known">
 <div class="hp" aria-hidden="true"><label>この欄は入力しないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="q agree" data-id><label class="ch"><input type="checkbox" name="privacy" value="同意" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します。</span></label></div>
 <p class="fm-err" role="alert" hidden></p>
@@ -67,6 +67,6 @@
 <footer class="ftr"><div class="ftr-in"><p class="ftr-nap">運営：株式会社KSS<br>奈良県橿原市曽我町422-1-503<br><a href="mailto:drastads@gmail.com">drastads@gmail.com</a></p>
 <p class="ftr-nap"><a href="privacy.html">プライバシーポリシー</a><br><a href="tokushoho.html">特定商取引法に基づく表記</a></p></div></footer>
 <script src="forms.js?v=9"></script>
-<script src="yoyaku.js?v=4"></script>
+<script src="yoyaku.js?v=5"></script>
 </body>
 </html>
