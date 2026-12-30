@@ -8,6 +8,22 @@
   var id = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var FAIL = '送信できませんでした。入力内容は残っています。時間をおいてもう一度お試しいただくか、LINEでご連絡ください。';
 
+  // 計測（GA4）：開いた回数と、送信が完了した回数だけ。入力内容は送らない
+  // LINEから開くとURLに本人確認用の情報が付くため、? や # より後ろは必ず落とす
+  var GA = 'G-PKW1427T3D', DONE = { precheck: 'precheck_complete', terms: 'terms_agree', booking: 'booking_request' };
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', GA, {
+    page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0],
+    allow_google_signals: false, allow_ad_personalization_signals: false
+  });
+  if (/^(www\.)?dorasuta-ds\.com$/.test(location.hostname)) { // 本番以外では送らない
+    var tag = document.createElement('script');
+    tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(tag);
+  }
+
   // 保存側が理由を返したときの案内（予約ページ）
   var WHY = {
     taken: 'たった今、この時間が埋まりました。お手数ですが、別の日時を選んでください。',
@@ -104,6 +120,7 @@
         live: /^(www\.)?dorasuta-ds\.com$/.test(location.hostname), answers: answers })
     }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw new Error(r.error || 'rejected');
+      gtag('event', DONE[form.dataset.form]);
       var done = document.getElementById('done');
       done.querySelector('.fm-donetext').textContent = form.dataset.done.replace('{by}', r.by === 'line' ? '公式LINE' : 'メール');
       form.hidden = true; done.hidden = false;
