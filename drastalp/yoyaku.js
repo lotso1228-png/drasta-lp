@@ -173,6 +173,9 @@
 
   // LINEの中で開いていれば本人確認用のトークンを渡し、そうでなければ no を呼ぶ
   function liffToken(ok, no) {
+    var ok0 = ok, no0 = no, ready = function () { form.dispatchEvent(new CustomEvent('urlready')); }; // 計測の開始（forms.js）
+    ok = function (token) { ok0(token); ready(); };
+    no = function () { no0(); ready(); };
     if (!live) { no(); return; }
     var sdk = document.createElement('script');
     sdk.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';

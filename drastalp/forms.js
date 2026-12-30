@@ -9,20 +9,21 @@
   var FAIL = '送信できませんでした。入力内容は残っています。時間をおいてもう一度お試しいただくか、LINEでご連絡ください。';
 
   // 計測（GA4）：開いた回数と、送信が完了した回数だけ。入力内容は送らない
-  // LINEから開くとURLに本人確認用の情報が付くため、? や # より後ろは必ず落とす
+  // LINEから開くとURLに本人確認用の情報が付く。計測タグはURLをそのまま送るため、
+  // LINEの確認が終わってから（urlready）、? や # より後ろを消し、そのあとでタグを読み込む
   var GA = 'G-PKW1427T3D', DONE = { precheck: 'precheck_complete', terms: 'terms_agree', booking: 'booking_request' };
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('js', new Date());
-  gtag('config', GA, {
-    page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0],
-    allow_google_signals: false, allow_ad_personalization_signals: false
-  });
-  if (/^(www\.)?dorasuta-ds\.com$/.test(location.hostname)) { // 本番以外では送らない
+  gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  function startTag() {
+    if (!/^(www\.)?dorasuta-ds\.com$/.test(location.hostname)) return; // 本番以外では送らない
+    history.replaceState(history.state, '', location.pathname + (/view(=|%3D)status/i.test(location.search) ? '?view=status' : ''));
     var tag = document.createElement('script');
     tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
     document.head.appendChild(tag);
   }
+  if (form.dataset.form === 'booking') form.addEventListener('urlready', startTag, { once: true }); else startTag();
 
   // 保存側が理由を返したときの案内（予約ページ）
   var WHY = {
